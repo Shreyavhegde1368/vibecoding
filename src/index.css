@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    font-family: 'Fredoka', system-ui, sans-serif;
+    background-color: #70c5ff;
+  }
+}
+
+.font-bungee {
+  font-family: 'Bungee', cursive, sans-serif;
+}
+
+.font-kr {
+  font-family: 'Black Han Sans', 'Fredoka', sans-serif;
+}
+
+.comic-pop {
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.6) rotate(-8deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.rip-ready-glow {
+  animation: ripGlow 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes ripGlow {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+  }
+  100% {
+    transform: scale(1.08);
+    box-shadow: 0 0 28px rgba(255, 0, 0, 0.95);
+  }
+}
+
+.text-stroke-2 {
+  -webkit-text-stroke: 2px #111827;
+  paint-order: stroke fill;
+}
+
+.text-stroke-3 {
+  -webkit-text-stroke: 3px #0f172a;
+  paint-order: stroke fill;
+}
+
+/* Clean high-contrast translucent panel without backdrop-filter to avoid software WebGL stalls */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #1e293b;
+}
+
+.touch-btn-press:active {
+  transform: scale(0.92);
+  filter: brightness(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-pop,
+  .rip-ready-glow {
+    animation: none;
+  }
+}

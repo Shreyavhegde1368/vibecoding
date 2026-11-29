@@ -1,0 +1,6 @@
+{
+  "name": "Running Man: Obstacle Gauntlet",
+  "description": "3D Korean variety-show obstacle gauntlet race with custom jerseys, name-tag ripping, procedural Web Audio, and touch joystick controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
