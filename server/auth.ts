@@ -75,6 +75,49 @@ export interface AuthenticatedRequest extends Request {
   session?: SessionPayload;
 }
 
+export function getEnvAdminPassword(): string {
+  return (process.env.ADMIN_PASSWORD || '').trim();
+}
+
+export function verifyEnvAdminPassword(candidate: string): boolean {
+  const expected = getEnvAdminPassword();
+  if (!expected) return false;
+  const candDigest = crypto.createHash('sha256').update(candidate, 'utf8').digest();
+  const expDigest = crypto.createHash('sha256').update(expected, 'utf8').digest();
+  return crypto.timingSafeEqual(candDigest, expDigest);
+}
+
+export function createAuthRateLimiter(maxAttempts = 25, windowMs = 15 * 60 * 1000) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const entry = hits.get(key);
+
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      if (hits.size > 1000) {
+        for (const [k, v] of hits) {
+          if (v.resetAt <= now) hits.delete(k);
+        }
+      }
+      next();
+      return;
+    }
+
+    if (entry.count >= maxAttempts) {
+      res.status(429).json({
+        error: 'Too many authentication attempts. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    entry.count += 1;
+    next();
+  };
+}
+
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {

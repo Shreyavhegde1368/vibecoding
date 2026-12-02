@@ -18,7 +18,6 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onNavigate: (route: AppRoute) => void;
-  onSwitchRole: () => void;
   onLogout: () => void;
 }
 
@@ -28,7 +27,6 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   onNavigate,
-  onSwitchRole,
   onLogout,
 }: SidebarProps) {
   const adminNav: Array<{ id: AppRoute; label: string; icon: React.ReactNode }> = [
@@ -46,7 +44,6 @@ export function Sidebar({
     { id: 'rewards', label: 'Browse & Redeem', icon: <Gift className="h-4 w-4 shrink-0" /> },
     { id: 'transactions', label: 'My Transactions', icon: <CreditCard className="h-4 w-4 shrink-0" /> },
     { id: 'redemptions', label: 'My Redemptions', icon: <Ticket className="h-4 w-4 shrink-0" /> },
-    { id: 'sql_console', label: 'Live SQL Audit Log', icon: <Database className="h-4 w-4 shrink-0" /> },
   ];
 
   const items = user.role === 'ADMIN' ? adminNav : customerNav;
@@ -123,22 +120,13 @@ export function Sidebar({
               )}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={onSwitchRole}
-              className="whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 transition-colors"
-            >
-              Switch Role
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="whitespace-nowrap rounded-lg bg-rose-500/15 px-2.5 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/25 transition-colors"
-            >
-              Sign Out
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full whitespace-nowrap rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/25 transition-colors"
+          >
+            Sign Out
+          </button>
         </div>
       </aside>
     </>

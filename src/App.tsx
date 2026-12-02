@@ -56,6 +56,7 @@ export function App() {
     const params = new URLSearchParams(window.location.search);
     return params.get('autostart') !== '1';
   });
+  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [route, setRoute] = useState<AppRoute>('admin_dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -72,7 +73,7 @@ export function App() {
   }, []);
 
   const refreshAuditCount = useCallback(() => {
-    if (!user) return;
+    if (!user || user.role !== 'ADMIN') return;
     api
       .getSqlAudit()
       .then((res) => setSqlLogCount(res.entries.length))
@@ -89,40 +90,11 @@ export function App() {
     setShowSplash(false);
   }
 
-  async function handleQuickAdminFromSplash() {
-    try {
-      const res = await api.login('admin@smartloyalty.io', 'Password123!');
-      setAuthToken(res.token);
-      handleAuthenticated(res.user);
-      notify(`Signed in as ${res.user.full_name}`, 'success');
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Unable to launch demo', 'error');
-      setShowSplash(false);
-    }
-  }
-
-  async function handleSwitchRole() {
-    if (!user) return;
-    const targetEmail = user.role === 'ADMIN' ? 'aarav.sharma@example.com' : 'admin@smartloyalty.io';
-    try {
-      const res = await api.login(targetEmail, 'Password123!');
-      setAuthToken(res.token);
-      handleAuthenticated(res.user);
-      notify(
-        res.user.role === 'ADMIN'
-          ? 'Switched to Admin Console'
-          : `Switched to Customer view (${res.user.full_name})`,
-        'success'
-      );
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Failed to switch role', 'error');
-    }
-  }
-
   function handleLogout() {
     setAuthToken(null);
     setUser(null);
     setSqlLogCount(0);
+    setAuthInitialMode('login');
   }
 
   async function handleResetDb() {
@@ -145,13 +117,20 @@ export function App() {
     <>
       {showSplash && (
         <WelcomeSplash
-          onDismiss={() => setShowSplash(false)}
-          onQuickAdmin={handleQuickAdminFromSplash}
+          onSignIn={() => {
+            setAuthInitialMode('login');
+            setShowSplash(false);
+          }}
+          onCreateAccount={() => {
+            setAuthInitialMode('register');
+            setShowSplash(false);
+          }}
         />
       )}
 
       {!user ? (
         <AuthView
+          initialMode={authInitialMode}
           onSuccess={handleAuthenticated}
           onReplaySplash={() => setShowSplash(true)}
           onNotify={notify}
@@ -164,7 +143,6 @@ export function App() {
             mobileOpen={mobileMenuOpen}
             onCloseMobile={() => setMobileMenuOpen(false)}
             onNavigate={setRoute}
-            onSwitchRole={handleSwitchRole}
             onLogout={handleLogout}
           />
 
@@ -187,15 +165,15 @@ export function App() {
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRoute('sql_console')}
-                  className="whitespace-nowrap rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors tabular-nums"
-                >
-                  SQL Audit ({sqlLogCount})
-                </button>
-                {user.role === 'ADMIN' && (
+              {user.role === 'ADMIN' && (
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRoute('sql_console')}
+                    className="whitespace-nowrap rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors tabular-nums"
+                  >
+                    SQL Audit ({sqlLogCount})
+                  </button>
                   <button
                     type="button"
                     onClick={handleResetDb}
@@ -203,8 +181,8 @@ export function App() {
                   >
                     Reset DB
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </header>
 
             <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
@@ -252,7 +230,7 @@ export function App() {
               {route === 'reports' && user.role === 'ADMIN' && (
                 <ReportsPage onNotify={notify} refreshTick={refreshTick} />
               )}
-              {route === 'sql_console' && (
+              {route === 'sql_console' && user.role === 'ADMIN' && (
                 <SqlConsolePage
                   onNotify={notify}
                   refreshTick={refreshTick}

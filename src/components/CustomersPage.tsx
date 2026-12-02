@@ -34,6 +34,7 @@ export function CustomersPage({ onNotify, refreshTick, onDataMutated }: Customer
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formPhone, setFormPhone] = useState('');
+  const [formPassword, setFormPassword] = useState('');
   const [formTier, setFormTier] = useState<LoyaltyTier>('BRONZE');
   const [formStatus, setFormStatus] = useState<UserStatus>('ACTIVE');
 
@@ -57,6 +58,7 @@ export function CustomersPage({ onNotify, refreshTick, onDataMutated }: Customer
     setFormName('');
     setFormEmail('');
     setFormPhone('');
+    setFormPassword('');
     setFormTier('BRONZE');
     setAddOpen(true);
   }
@@ -86,6 +88,7 @@ export function CustomersPage({ onNotify, refreshTick, onDataMutated }: Customer
         email: formEmail.trim(),
         phone: formPhone.trim() || null,
         loyalty_tier: formTier,
+        password: formPassword,
       });
       setAddOpen(false);
       onNotify('Customer created successfully', 'success');
@@ -306,6 +309,21 @@ export function CustomersPage({ onNotify, refreshTick, onDataMutated }: Customer
               <option value="GOLD">GOLD</option>
               <option value="PLATINUM">PLATINUM</option>
             </select>
+          </div>
+          <div>
+            <label htmlFor="mcPassword" className="mb-1 block text-xs font-semibold text-slate-600">
+              Initial Password (min 8 chars)
+            </label>
+            <input
+              id="mcPassword"
+              type="password"
+              required
+              minLength={8}
+              value={formPassword}
+              onChange={(e) => setFormPassword(e.target.value)}
+              placeholder="Set initial member password"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
           </div>
           <button
             type="submit"

@@ -2,18 +2,18 @@ import React, { useEffect, useState } from 'react';
 
 const HERO_WORDS = ['Smart', 'Loyalty', 'Management', 'System'];
 const TYPEWRITER_PHRASES = [
-  'Automate point earnings with real-time SQL triggers & transactions.',
+  'Automate point earnings with real-time transactional integrity.',
   'Empower customers with instant reward redemptions & digital codes.',
   'Track Bronze, Silver, Gold & Platinum tiers with live analytics.',
-  'Launch the workspace or jump straight into the Admin Console.',
+  'Create your member wallet or sign in to manage loyalty rewards.',
 ];
 
 interface WelcomeSplashProps {
-  onDismiss: () => void;
-  onQuickAdmin: () => void;
+  onSignIn: () => void;
+  onCreateAccount: () => void;
 }
 
-export function WelcomeSplash({ onDismiss, onQuickAdmin }: WelcomeSplashProps) {
+export function WelcomeSplash({ onSignIn, onCreateAccount }: WelcomeSplashProps) {
   const [subtitle, setSubtitle] = useState('');
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function WelcomeSplash({ onDismiss, onQuickAdmin }: WelcomeSplashProps) {
     <div className="fixed inset-0 z-50 hero-bg-mesh flex items-center justify-center p-6 text-white">
       <div className="w-full max-w-3xl text-center space-y-6">
         <p className="text-xs font-semibold tracking-wider text-emerald-300">
-          Enterprise Customer Retention &amp; Rewards Engine
+          Customer Retention &amp; Rewards Platform
         </p>
 
         <div className="space-y-3">
@@ -75,8 +75,8 @@ export function WelcomeSplash({ onDismiss, onQuickAdmin }: WelcomeSplashProps) {
             <div className="mt-1 text-xs text-slate-300">Bronze to Platinum</div>
           </div>
           <div className="rounded-xl border border-white/15 bg-white/5 p-4">
-            <div className="text-xl font-bold text-emerald-300 sm:text-2xl">ACID SQL</div>
-            <div className="mt-1 text-xs text-slate-300">Triggers &amp; Rollbacks</div>
+            <div className="text-xl font-bold text-emerald-300 sm:text-2xl">Fast Codes</div>
+            <div className="mt-1 text-xs text-slate-300">Verified Redemptions</div>
           </div>
           <div className="rounded-xl border border-white/15 bg-white/5 p-4">
             <div className="text-xl font-bold text-amber-300 sm:text-2xl">Live KPIs</div>
@@ -87,17 +87,17 @@ export function WelcomeSplash({ onDismiss, onQuickAdmin }: WelcomeSplashProps) {
         <div className="flex flex-col items-center justify-center gap-3 pt-3 sm:flex-row">
           <button
             type="button"
-            onClick={onDismiss}
+            onClick={onSignIn}
             className="whitespace-nowrap shrink-0 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-indigo-500 transition-colors"
           >
-            Launch Smart Loyalty System
+            Sign In to Portal
           </button>
           <button
             type="button"
-            onClick={onQuickAdmin}
+            onClick={onCreateAccount}
             className="whitespace-nowrap shrink-0 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors"
           >
-            Instant Admin Demo
+            Create Member Account
           </button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   addFeedback,
   addPurchaseAndPoints,
+  claimAdminAccount,
   clearSqlAuditLog,
   createCustomerAdmin,
   createRewardAdmin,
@@ -14,6 +15,7 @@ import {
   getCustomerDashboard,
   getCustomerHistory,
   getReportsData,
+  hasClaimedAdminInDb,
   initDatabase,
   listCustomers,
   listRedemptions,
@@ -29,9 +31,12 @@ import {
   updateRewardAdmin,
 } from './server/db.ts';
 import {
+  createAuthRateLimiter,
+  getEnvAdminPassword,
   requireAdmin,
   requireAuth,
   signSessionToken,
+  verifyEnvAdminPassword,
   verifyPassword,
   type AuthenticatedRequest,
 } from './server/auth.ts';
@@ -41,15 +46,69 @@ import type { LoyaltyTier, RewardStatus, UserStatus } from './src/shared/types.t
 initDatabase();
 
 const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+
+// Safe production HTTP headers (preserving iFrame compatibility)
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+const authLimiter = createAuthRateLimiter(30, 15 * 60 * 1000);
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', database: 'smart_loyalty.db' });
+  res.json({ status: 'ok' });
+});
+
+// Auth status & one-time first-run admin setup
+app.get('/api/auth/status', (_req, res) => {
+  const envConfigured = Boolean(getEnvAdminPassword());
+  const dbClaimed = hasClaimedAdminInDb();
+  res.json({
+    needsAdminSetup: !envConfigured && !dbClaimed,
+    envAdminConfigured: envConfigured,
+  });
+});
+
+app.post('/api/auth/claim-admin', authLimiter, (req, res) => {
+  if (getEnvAdminPassword() || hasClaimedAdminInDb()) {
+    res.status(403).json({ error: 'Administrator account is already configured.' });
+    return;
+  }
+
+  const fullName = typeof req.body?.full_name === 'string' ? req.body.full_name.trim() : 'System Administrator';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+  if (!email || !email.includes('@')) {
+    res.status(400).json({ error: 'Please provide a valid administrator email address.' });
+    return;
+  }
+  if (password.length < 8) {
+    res.status(400).json({ error: 'Administrator password must be at least 8 characters.' });
+    return;
+  }
+
+  try {
+    const user = claimAdminAccount(fullName || 'System Administrator', email, password);
+    const token = signSessionToken({
+      user_id: user.user_id,
+      role: user.role,
+      customer_id: user.customer_id,
+    });
+    res.status(201).json({ token, user });
+  } catch (err) {
+    res.status(409).json({ error: err instanceof Error ? err.message : 'Unable to claim administrator account.' });
+  }
 });
 
 // Auth routes
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', authLimiter, (req, res) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
@@ -66,7 +125,16 @@ app.post('/api/auth/login', (req, res) => {
     [email]
   );
 
-  if (!record || !verifyPassword(password, record.password_hash)) {
+  let passwordValid = false;
+  if (record) {
+    if (record.role === 'ADMIN' && getEnvAdminPassword()) {
+      passwordValid = verifyEnvAdminPassword(password);
+    } else {
+      passwordValid = verifyPassword(password, record.password_hash);
+    }
+  }
+
+  if (!record || !passwordValid) {
     res.status(401).json({ error: 'Invalid email or password.' });
     return;
   }
@@ -86,7 +154,7 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ token, user });
 });
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', authLimiter, (req, res) => {
   const fullName = typeof req.body?.full_name === 'string' ? req.body.full_name.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const phone = typeof req.body?.phone === 'string' && req.body.phone.trim() ? req.body.phone.trim() : null;
@@ -159,9 +227,14 @@ app.post('/api/customers', requireAuth, requireAdmin, (req, res) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const phone = typeof req.body?.phone === 'string' && req.body.phone.trim() ? req.body.phone.trim() : null;
   const tier = (typeof req.body?.loyalty_tier === 'string' ? req.body.loyalty_tier : 'BRONZE') as LoyaltyTier;
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
   if (!fullName || !email || !email.includes('@')) {
     res.status(400).json({ error: 'Valid full name and email are required.' });
+    return;
+  }
+  if (password.length < 8) {
+    res.status(400).json({ error: 'Initial customer password must be at least 8 characters.' });
     return;
   }
   if (!['BRONZE', 'SILVER', 'GOLD', 'PLATINUM'].includes(tier)) {
@@ -170,7 +243,7 @@ app.post('/api/customers', requireAuth, requireAdmin, (req, res) => {
   }
 
   try {
-    const customer = createCustomerAdmin(fullName, email, phone, tier);
+    const customer = createCustomerAdmin(fullName, email, phone, tier, password);
     res.status(201).json({ customer });
   } catch (err) {
     res.status(409).json({ error: err instanceof Error ? err.message : 'Unable to create customer.' });
@@ -390,17 +463,17 @@ app.get('/api/reports', requireAuth, requireAdmin, (_req, res) => {
   res.json(getReportsData());
 });
 
-// SQL Audit Log & Rollback Test
-app.get('/api/sql-audit', requireAuth, (_req, res) => {
+// SQL Audit Log & Rollback Test (Admin Only)
+app.get('/api/sql-audit', requireAuth, requireAdmin, (_req, res) => {
   res.json({ entries: listSqlAuditLog() });
 });
 
-app.delete('/api/sql-audit', requireAuth, (_req, res) => {
+app.delete('/api/sql-audit', requireAuth, requireAdmin, (_req, res) => {
   clearSqlAuditLog();
   res.json({ ok: true });
 });
 
-app.post('/api/sql-audit/test-rollback', requireAuth, (_req, res) => {
+app.post('/api/sql-audit/test-rollback', requireAuth, requireAdmin, (_req, res) => {
   try {
     // Reward #9 ("Mystery Tech Gadget") starts with 0 stock -> triggers atomic ROLLBACK
     redeemRewardAtomic(1, 9);
@@ -416,6 +489,10 @@ app.post('/api/sql-audit/test-rollback', requireAuth, (_req, res) => {
 app.post('/api/admin/reset-db', requireAuth, requireAdmin, (_req, res) => {
   resetDatabase();
   res.json({ ok: true });
+});
+
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
 });
 
 async function startServer(): Promise<void> {

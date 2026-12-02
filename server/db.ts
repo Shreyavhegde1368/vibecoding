@@ -20,7 +20,9 @@ import type {
   UserStatus,
 } from '../src/shared/types.ts';
 
-const DB_PATH = path.resolve(process.cwd(), 'smart_loyalty.db');
+const DB_PATH = process.env.DATABASE_PATH
+  ? path.resolve(process.cwd(), process.env.DATABASE_PATH)
+  : path.resolve(process.cwd(), 'smart_loyalty.db');
 
 export const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
@@ -264,7 +266,10 @@ function createTriggers(): void {
 }
 
 function seedSampleData(): void {
-  const demoPasswordHash = hashPassword('Password123!');
+  // Sample accounts have empty password hashes so no default password is exposed publicly.
+  // The site owner claims the admin account on first run or via ADMIN_PASSWORD,
+  // and public visitors register their own member accounts.
+  const unclaimedHash = '';
 
   const users: Array<[number, string, string, string, string, string, string]> = [
     [1, 'System Administrator', 'admin@smartloyalty.io', '+1-555-0100', 'ADMIN', 'ACTIVE', '2025-01-01'],
@@ -387,7 +392,7 @@ function seedSampleData(): void {
       `INSERT INTO users (user_id, full_name, email, phone, password_hash, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const u of users) {
-      insertUser.run(u[0], u[1], u[2], u[3], demoPasswordHash, u[4], u[5], u[6]);
+      insertUser.run(u[0], u[1], u[2], u[3], unclaimedHash, u[4], u[5], u[6]);
     }
 
     const insertCustomer = db.prepare(
@@ -454,6 +459,16 @@ export function initDatabase(): void {
 }
 
 export function resetDatabase(): void {
+  const currentAdmin = db
+    .prepare(
+      `SELECT full_name, email, password_hash
+       FROM users
+       WHERE role = 'ADMIN' AND status = 'ACTIVE' AND password_hash LIKE '%:%'
+       ORDER BY user_id ASC
+       LIMIT 1`
+    )
+    .get() as { full_name: string; email: string; password_hash: string } | undefined;
+
   db.exec(`
     DROP TRIGGER IF EXISTS trg_after_transaction_insert;
     DROP TRIGGER IF EXISTS trg_before_reward_update_stock;
@@ -474,8 +489,89 @@ export function resetDatabase(): void {
   `);
   createSchema();
   seedSampleData();
+  if (currentAdmin) {
+    db.prepare(`UPDATE users SET full_name = ?, email = ?, password_hash = ? WHERE user_id = 1`).run(
+      currentAdmin.full_name,
+      currentAdmin.email,
+      currentAdmin.password_hash
+    );
+  }
   createTriggers();
   logSql('DDL/DML RESET', 'Reset relational schema, views, triggers, and sample dataset.', 'COMMIT');
+}
+
+export function hasClaimedAdminInDb(): boolean {
+  const row = db
+    .prepare(
+      `SELECT user_id FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE' AND password_hash LIKE '%:%' LIMIT 1`
+    )
+    .get() as { user_id: number } | undefined;
+  return Boolean(row);
+}
+
+export function claimAdminAccount(fullName: string, email: string, password: string): AuthUser {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = fullName.trim() || 'System Administrator';
+  const pwHash = hashPassword(password);
+  const today = new Date().toISOString().slice(0, 10);
+
+  let adminUserId: number;
+
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const claimed = db
+      .prepare(
+        `SELECT user_id FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE' AND password_hash LIKE '%:%' LIMIT 1`
+      )
+      .get() as { user_id: number } | undefined;
+    if (claimed) {
+      throw new Error('Administrator account has already been configured.');
+    }
+
+    const emailConflict = db
+      .prepare(`SELECT user_id, role FROM users WHERE lower(email) = lower(?)`)
+      .get(cleanEmail) as { user_id: number; role: string } | undefined;
+    if (emailConflict && emailConflict.role !== 'ADMIN') {
+      throw new Error('This email address is already associated with a customer account.');
+    }
+
+    const existingAdmin = db
+      .prepare(`SELECT user_id FROM users WHERE role = 'ADMIN' ORDER BY user_id ASC LIMIT 1`)
+      .get() as { user_id: number } | undefined;
+
+    if (existingAdmin) {
+      db.prepare(
+        `UPDATE users SET full_name = ?, email = ?, password_hash = ?, status = 'ACTIVE' WHERE user_id = ?`
+      ).run(cleanName, cleanEmail, pwHash, existingAdmin.user_id);
+      adminUserId = existingAdmin.user_id;
+    } else {
+      const insertRes = db
+        .prepare(
+          `INSERT INTO users (full_name, email, phone, password_hash, role, status, created_at)
+           VALUES (?, ?, NULL, ?, 'ADMIN', 'ACTIVE', ?)`
+        )
+        .run(cleanName, cleanEmail, pwHash, today);
+      adminUserId = Number(insertRes.lastInsertRowid);
+    }
+
+    db.exec('COMMIT');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // Ignore if transaction is not open
+    }
+    throw err;
+  }
+
+  logSql(
+    'CLAIM ADMIN',
+    `BEGIN IMMEDIATE;\nUPDATE users SET full_name = ?, email = ?, status = 'ACTIVE' WHERE role = 'ADMIN';\nCOMMIT;`,
+    'COMMIT',
+    [cleanName, cleanEmail]
+  );
+
+  return findAuthUserById(adminUserId)!;
 }
 
 export function findAuthUserByEmail(email: string): (AuthUser & { password_hash: string }) | null {
@@ -810,12 +906,13 @@ export function createCustomerAdmin(
   fullName: string,
   email: string,
   phone: string | null,
-  tier: LoyaltyTier
+  tier: LoyaltyTier,
+  initialPassword: string
 ): CustomerSummary {
   if (findAuthUserByEmail(email)) {
     throw new Error('A user with this email already exists.');
   }
-  const pwHash = hashPassword('Password123!');
+  const pwHash = hashPassword(initialPassword);
   const today = new Date().toISOString().slice(0, 10);
 
   const tx = db.transaction(() => {

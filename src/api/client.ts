@@ -42,6 +42,15 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  getAuthStatus() {
+    return request<{ needsAdminSetup: boolean; envAdminConfigured: boolean }>('/api/auth/status');
+  },
+  claimAdmin(payload: { full_name?: string; email: string; password: string }) {
+    return request<{ token: string; user: AuthUser }>('/api/auth/claim-admin', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
   login(email: string, password: string) {
     return request<{ token: string; user: AuthUser }>('/api/auth/login', {
       method: 'POST',
@@ -67,7 +76,13 @@ export const api = {
     const params = new URLSearchParams({ search, tier });
     return request<{ customers: CustomerSummary[] }>(`/api/customers?${params.toString()}`);
   },
-  createCustomer(payload: { full_name: string; email: string; phone: string | null; loyalty_tier: LoyaltyTier }) {
+  createCustomer(payload: {
+    full_name: string;
+    email: string;
+    phone: string | null;
+    loyalty_tier: LoyaltyTier;
+    password: string;
+  }) {
     return request<{ customer: CustomerSummary }>('/api/customers', {
       method: 'POST',
       body: JSON.stringify(payload),
