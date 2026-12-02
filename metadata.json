@@ -1,6 +1,6 @@
 {
-  "name": "Running Man: Obstacle Gauntlet",
-  "description": "3D Korean variety-show obstacle gauntlet race with custom jerseys, name-tag ripping, procedural Web Audio, and touch joystick controls.",
+  "name": "Smart Loyalty Management System",
+  "description": "Full-stack customer retention, loyalty tier tracking, rewards catalog, atomic point redemptions, and SQL audit analytics platform.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

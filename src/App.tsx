@@ -1,230 +1,275 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BroadcastWatermark } from './components/BroadcastWatermark';
-import { HudOverlay } from './components/HudOverlay';
-import { StartModal } from './components/StartModal';
-import { TouchControlsLayer } from './components/TouchControlsLayer';
-import { VictoryModal } from './components/VictoryModal';
-import { GauntletEngine } from './game/GauntletEngine';
-import {
-  GamePhase,
-  HudState,
-  JERSEY_PRESETS,
-  PlayerConfig,
-  VarietyBannerData,
-  VictoryData,
-} from './types/game';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Menu } from 'lucide-react';
+import { api, setAuthToken } from './api/client.ts';
+import { AdminDashboard } from './components/AdminDashboard.tsx';
+import { AuthView } from './components/AuthView.tsx';
+import { CustomerDashboard } from './components/CustomerDashboard.tsx';
+import { CustomersPage } from './components/CustomersPage.tsx';
+import { RedemptionsPage } from './components/RedemptionsPage.tsx';
+import { ReportsPage } from './components/ReportsPage.tsx';
+import { RewardsPage } from './components/RewardsPage.tsx';
+import { Sidebar } from './components/Sidebar.tsx';
+import { SqlConsolePage } from './components/SqlConsolePage.tsx';
+import { ToastContainer, type ToastMessage } from './components/ToastContainer.tsx';
+import { TransactionsPage } from './components/TransactionsPage.tsx';
+import { WelcomeSplash } from './components/WelcomeSplash.tsx';
+import type { AppRoute, AuthUser } from './shared/types.ts';
 
-const INITIAL_HUD: HudState = {
-  rank: 1,
-  rankFormatted: '1st',
-  totalContestants: 7,
-  tagsRipped: 0,
-  coinsCollected: 0,
-  formattedTime: '00:00.0',
-  progressPct: 3,
-  zoneLabel: 'ZONE 1: PENDULUM SWEEPERS',
-  checkpointIndex: 1,
-  nearbyRipTarget: null,
+const PAGE_META: Record<AppRoute, { title: string; subtitle: string }> = {
+  admin_dashboard: {
+    title: 'Admin Overview',
+    subtitle: 'KPIs, monthly sales, top loyal members & stock alerts',
+  },
+  customer_dashboard: {
+    title: 'My Loyalty Wallet',
+    subtitle: 'Track your tier, available points, activity & feedback',
+  },
+  customers: {
+    title: 'Customer Management',
+    subtitle: 'Add, update, search, filter by tier & inspect customer history',
+  },
+  rewards: {
+    title: 'Rewards Catalog',
+    subtitle: 'Manage reward inventory or redeem points for instant codes',
+  },
+  transactions: {
+    title: 'Transactions & Purchases',
+    subtitle: 'Record purchases with automated FLOOR(amount / 10) allocation',
+  },
+  redemptions: {
+    title: 'Reward Redemptions',
+    subtitle: 'Verified redemption codes and point deductions',
+  },
+  reports: {
+    title: 'SQL Reports & Analytics',
+    subtitle: 'Aggregations, views, subqueries & cohort insights',
+  },
+  sql_console: {
+    title: 'Live SQL Execution & Schema Inspector',
+    subtitle: 'Inspect every parameterized query, trigger, transaction & rollback',
+  },
 };
 
-export default function App() {
-  const canvasMountRef = useRef<HTMLDivElement | null>(null);
-  const engineRef = useRef<GauntletEngine | null>(null);
-  const bannerTimerRef = useRef<number | null>(null);
-
-  const [gamePhase, setGamePhase] = useState<GamePhase>('MENU');
-  const [playerConfig, setPlayerConfig] = useState<PlayerConfig>({
-    name: JERSEY_PRESETS[0].defaultName,
-    koreanLabel: JERSEY_PRESETS[0].koreanName,
-    colorHex: JERSEY_PRESETS[0].colorHex,
-    number: JERSEY_PRESETS[0].number,
+export function App() {
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('autostart') !== '1';
   });
-  const [hud, setHud] = useState<HudState>(INITIAL_HUD);
-  const [banner, setBanner] = useState<VarietyBannerData | null>(null);
-  const [victory, setVictory] = useState<VictoryData | null>(null);
-  const [touchControlsVisible, setTouchControlsVisible] = useState<boolean>(false);
-  const [audioEnabled, setAudioEnabled] = useState<boolean>(true);
-  const [contextLost, setContextLost] = useState<boolean>(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [route, setRoute] = useState<AppRoute>('admin_dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [sqlLogCount, setSqlLogCount] = useState(0);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  const handleBanner = useCallback((nextBanner: VarietyBannerData) => {
-    setBanner(nextBanner);
-    if (bannerTimerRef.current !== null) {
-      window.clearTimeout(bannerTimerRef.current);
-    }
-    bannerTimerRef.current = window.setTimeout(() => {
-      setBanner(null);
-    }, 3200);
+  const notify = useCallback((message: string, type: 'success' | 'error' = 'success') => {
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    setToasts((prev) => [...prev, { id, message, type }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3800);
   }, []);
 
-  // Initialize Three.js WebGL engine once inside isolated container
+  const refreshAuditCount = useCallback(() => {
+    if (!user) return;
+    api
+      .getSqlAudit()
+      .then((res) => setSqlLogCount(res.entries.length))
+      .catch(() => {});
+  }, [user]);
+
   useEffect(() => {
-    const mountEl = canvasMountRef.current;
-    if (!mountEl) return;
+    refreshAuditCount();
+  }, [user, route, refreshTick, refreshAuditCount]);
 
-    const engine = new GauntletEngine(
-      mountEl,
-      {
-        name: JERSEY_PRESETS[0].defaultName,
-        koreanLabel: JERSEY_PRESETS[0].koreanName,
-        colorHex: JERSEY_PRESETS[0].colorHex,
-        number: JERSEY_PRESETS[0].number,
-      },
-      {
-        onHudUpdate: (nextHud) => setHud(nextHud),
-        onBanner: handleBanner,
-        onFinish: (victoryData) => {
-          setVictory(victoryData);
-          setGamePhase('FINISHED');
-        },
-        onContextLost: (lost) => setContextLost(lost),
-      }
-    );
-    engineRef.current = engine;
+  function handleAuthenticated(authUser: AuthUser) {
+    setUser(authUser);
+    setRoute(authUser.role === 'ADMIN' ? 'admin_dashboard' : 'customer_dashboard');
+    setShowSplash(false);
+  }
 
-    return () => {
-      if (bannerTimerRef.current !== null) {
-        window.clearTimeout(bannerTimerRef.current);
-      }
-      engine.dispose();
-      engineRef.current = null;
-    };
-  }, [handleBanner]);
-
-  const handleChangeConfig = (next: PlayerConfig) => {
-    setPlayerConfig(next);
-    engineRef.current?.updatePlayerPreview({
-      ...next,
-      name: next.name.trim() || 'Runner',
-    });
-  };
-
-  const handleStartGame = () => {
-    const normalizedConfig: PlayerConfig = {
-      ...playerConfig,
-      name: playerConfig.name.trim() || 'Runner',
-    };
-    setPlayerConfig(normalizedConfig);
-
-    // Auto-detect mobile / touch capability or compact viewport
-    const isTouchDevice =
-      'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth < 1024;
-    if (isTouchDevice) {
-      setTouchControlsVisible(true);
+  async function handleQuickAdminFromSplash() {
+    try {
+      const res = await api.login('admin@smartloyalty.io', 'Password123!');
+      setAuthToken(res.token);
+      handleAuthenticated(res.user);
+      notify(`Signed in as ${res.user.full_name}`, 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Unable to launch demo', 'error');
+      setShowSplash(false);
     }
+  }
 
-    setVictory(null);
-    setGamePhase('PLAYING');
-    engineRef.current?.startGame(normalizedConfig);
-  };
+  async function handleSwitchRole() {
+    if (!user) return;
+    const targetEmail = user.role === 'ADMIN' ? 'aarav.sharma@example.com' : 'admin@smartloyalty.io';
+    try {
+      const res = await api.login(targetEmail, 'Password123!');
+      setAuthToken(res.token);
+      handleAuthenticated(res.user);
+      notify(
+        res.user.role === 'ADMIN'
+          ? 'Switched to Admin Console'
+          : `Switched to Customer view (${res.user.full_name})`,
+        'success'
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Failed to switch role', 'error');
+    }
+  }
 
-  const handlePlayAgain = () => {
-    setVictory(null);
-    setGamePhase('PLAYING');
-    engineRef.current?.startGame(playerConfig);
-  };
+  function handleLogout() {
+    setAuthToken(null);
+    setUser(null);
+    setSqlLogCount(0);
+  }
 
-  const handleBackToMenu = () => {
-    setVictory(null);
-    setBanner(null);
-    setGamePhase('MENU');
-    engineRef.current?.returnToMenu();
-  };
+  async function handleResetDb() {
+    try {
+      await api.resetDatabase();
+      setRefreshTick((n) => n + 1);
+      notify('Database reset to initial sample dataset', 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Database reset failed', 'error');
+    }
+  }
 
-  const handleToggleTouch = () => {
-    setTouchControlsVisible((prev) => !prev);
-  };
+  function handleDataMutated() {
+    setRefreshTick((n) => n + 1);
+  }
 
-  const handleToggleAudio = () => {
-    if (!engineRef.current) return;
-    const enabled = engineRef.current.audio.toggle();
-    setAudioEnabled(enabled);
-  };
-
-  const handleRespawn = () => {
-    engineRef.current?.respawnPlayer();
-  };
-
-  const handleJoystickMove = useCallback((dx: number, dy: number, active: boolean) => {
-    engineRef.current?.setTouchDirectional(dx, dy, active);
-  }, []);
-
-  const handleTouchJump = useCallback(() => {
-    engineRef.current?.triggerTouchJump();
-  }, []);
-
-  const handleTouchSlide = useCallback(() => {
-    engineRef.current?.triggerTouchSlide();
-  }, []);
-
-  const handleTouchRip = useCallback(() => {
-    engineRef.current?.attemptRipNameTag();
-  }, []);
+  const meta = PAGE_META[route];
 
   return (
-    <main className="relative w-full h-full overflow-hidden bg-sky-300 select-none">
-      {/* Isolated 3D WebGL Canvas Mount */}
-      <div
-        ref={canvasMountRef}
-        className="absolute inset-0 z-10 w-full h-full"
-        aria-label="Running Man 3D Obstacle Gauntlet Arena"
-      />
+    <>
+      {showSplash && (
+        <WelcomeSplash
+          onDismiss={() => setShowSplash(false)}
+          onQuickAdmin={handleQuickAdminFromSplash}
+        />
+      )}
 
-      {/* WebGL Context Lost Fallback */}
-      {contextLost && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-sky-900/90 text-white p-6 text-center">
-          <div className="bg-slate-900 border-4 border-yellow-400 rounded-2xl p-6 max-w-sm">
-            <h2 className="font-bungee text-xl text-yellow-400 mb-2">3D VIEWPORT PAUSED</h2>
-            <p className="text-sm text-slate-200">
-              WebGL graphics context was interrupted. Restoring arena view automatically...
-            </p>
+      {!user ? (
+        <AuthView
+          onSuccess={handleAuthenticated}
+          onReplaySplash={() => setShowSplash(true)}
+          onNotify={notify}
+        />
+      ) : (
+        <div className="flex min-h-screen flex-col bg-slate-50 lg:flex-row">
+          <Sidebar
+            user={user}
+            activeRoute={route}
+            mobileOpen={mobileMenuOpen}
+            onCloseMobile={() => setMobileMenuOpen(false)}
+            onNavigate={setRoute}
+            onSwitchRole={handleSwitchRole}
+            onLogout={handleLogout}
+          />
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open navigation menu"
+                  className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+                <div className="min-w-0">
+                  <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
+                    {meta.title}
+                  </h1>
+                  <p className="hidden truncate text-xs text-slate-500 sm:block">{meta.subtitle}</p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRoute('sql_console')}
+                  className="whitespace-nowrap rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors tabular-nums"
+                >
+                  SQL Audit ({sqlLogCount})
+                </button>
+                {user.role === 'ADMIN' && (
+                  <button
+                    type="button"
+                    onClick={handleResetDb}
+                    className="whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                  >
+                    Reset DB
+                  </button>
+                )}
+              </div>
+            </header>
+
+            <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+              {route === 'admin_dashboard' && user.role === 'ADMIN' && (
+                <AdminDashboard onNavigate={setRoute} refreshTick={refreshTick} />
+              )}
+              {route === 'customer_dashboard' && user.role === 'CUSTOMER' && (
+                <CustomerDashboard
+                  onNavigate={setRoute}
+                  onNotify={notify}
+                  refreshTick={refreshTick}
+                />
+              )}
+              {route === 'customers' && user.role === 'ADMIN' && (
+                <CustomersPage
+                  onNotify={notify}
+                  refreshTick={refreshTick}
+                  onDataMutated={handleDataMutated}
+                />
+              )}
+              {route === 'rewards' && (
+                <RewardsPage
+                  user={user}
+                  onNotify={notify}
+                  refreshTick={refreshTick}
+                  onDataMutated={handleDataMutated}
+                />
+              )}
+              {route === 'transactions' && (
+                <TransactionsPage
+                  user={user}
+                  onNotify={notify}
+                  refreshTick={refreshTick}
+                  onDataMutated={handleDataMutated}
+                />
+              )}
+              {route === 'redemptions' && (
+                <RedemptionsPage
+                  user={user}
+                  onNavigate={setRoute}
+                  onNotify={notify}
+                  refreshTick={refreshTick}
+                />
+              )}
+              {route === 'reports' && user.role === 'ADMIN' && (
+                <ReportsPage onNotify={notify} refreshTick={refreshTick} />
+              )}
+              {route === 'sql_console' && (
+                <SqlConsolePage
+                  onNotify={notify}
+                  refreshTick={refreshTick}
+                  onAuditCountChange={setSqlLogCount}
+                />
+              )}
+            </main>
           </div>
         </div>
       )}
 
-      {/* Broadcast Variety Overlay */}
-      <BroadcastWatermark />
-
-      {/* Active Gameplay HUD */}
-      {gamePhase === 'PLAYING' && (
-        <HudOverlay
-          hud={hud}
-          banner={banner}
-          touchControlsVisible={touchControlsVisible}
-          audioEnabled={audioEnabled}
-          onToggleTouch={handleToggleTouch}
-          onToggleAudio={handleToggleAudio}
-          onRespawn={handleRespawn}
-        />
-      )}
-
-      {/* On-Screen Mobile Touch Controls */}
-      {gamePhase === 'PLAYING' && touchControlsVisible && (
-        <TouchControlsLayer
-          ripReady={Boolean(hud.nearbyRipTarget)}
-          onJoystickMove={handleJoystickMove}
-          onJump={handleTouchJump}
-          onSlide={handleTouchSlide}
-          onRip={handleTouchRip}
-        />
-      )}
-
-      {/* Start Menu / Jersey Customizer Modal */}
-      {gamePhase === 'MENU' && (
-        <StartModal
-          config={playerConfig}
-          onChangeConfig={handleChangeConfig}
-          onStart={handleStartGame}
-        />
-      )}
-
-      {/* Victory Podium Modal */}
-      {gamePhase === 'FINISHED' && victory && (
-        <VictoryModal
-          victory={victory}
-          onPlayAgain={handlePlayAgain}
-          onBackToMenu={handleBackToMenu}
-        />
-      )}
-    </main>
+      <ToastContainer
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+      />
+    </>
   );
 }
+
+export default App;

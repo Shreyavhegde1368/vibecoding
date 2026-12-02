@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Loyalty Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+        .tab-active { background: linear-gradient(90deg, rgba(99,102,241,0.32), rgba(16,185,129,0.18)); color: #ffffff; font-weight: 600; border: 1px solid rgba(129,140,248,0.35); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        /* Animated gradient & interactive text effects */
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .animate-gradient-text {
+            background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981, #8b5cf6, #4f46e5);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 6s ease infinite;
+        }
+        .hero-bg-mesh {
+            background-color: #090d16;
+            background-image:
+                radial-gradient(at 15% 20%, rgba(79, 70, 229, 0.35) 0px, transparent 50%),
+                radial-gradient(at 85% 25%, rgba(16, 185, 129, 0.28) 0px, transparent 50%),
+                radial-gradient(at 50% 85%, rgba(139, 92, 246, 0.3) 0px, transparent 55%);
+        }
+        .cursor-caret {
+            display: inline-block;
+            width: 3px;
+            height: 1.05em;
+            background: #34d399;
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blinkCursor 0.9s infinite;
+        }
+        .interactive-letter {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+        }
+        .interactive-letter:hover {
+            transform: translateY(-6px) scale(1.18);
+            color: #34d399;
+        }
+        .float-card { animation: floatSlow 5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-100/80 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- INTERACTIVE WELCOME SPLASH OVERLAY -->
+    <div id="welcomeSplash" class="fixed inset-0 z-50 hero-bg-mesh text-white flex items-center justify-center p-6 transition-all duration-500">
+        <div class="max-w-3xl w-full text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold tracking-wider uppercase text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Enterprise Customer Retention &amp; Rewards Engine
+            </div>
+
+            <div class="space-y-3">
+                <h1 id="interactiveHeroHeading" class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight select-none cursor-default"></h1>
+                <div class="min-h-[32px] flex items-center justify-center text-sm sm:text-lg text-indigo-200 font-medium">
+                    <span id="typewriterSubtitle"></span><span class="cursor-caret"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto pt-2">
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 backdrop-blur-sm hover:bg-white/10 transition">
+                    <div class="text-xl sm:text-2xl font-bold text-indigo-300">4 Tiers</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Bronze to Platinum</div>
+                </div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 backdrop-blur-sm hover:bg-white/10 transition">
+                    <div class="text-xl sm:text-2xl font-bold text-emerald-300">ACID SQL</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Triggers &amp; Rollbacks</div>
+                </div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 backdrop-blur-sm hover:bg-white/10 transition">
+                    <div class="text-xl sm:text-2xl font-bold text-amber-300">Live KPIs</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Real-Time Analytics</div>
+                </div>
+            </div>
+
+            <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="dismissSplash()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-emerald-500 hover:from-indigo-400 hover:to-emerald-400 text-white font-bold text-sm shadow-xl shadow-indigo-950/60 transition transform hover:-translate-y-0.5">
+                    Launch Smart Loyalty System &rarr;
+                </button>
+                <button onclick="dismissSplash(); quickLogin('admin@smartloyalty.io')" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm backdrop-blur-md transition">
+                    Instant Admin Demo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <div id="authView" class="min-h-screen flex items-center justify-center p-4 hero-bg-mesh relative overflow-hidden">
+        <div class="w-full max-w-md space-y-4 relative z-10">
+            <!-- Interactive Banner Header above Auth Card -->
+            <div class="text-center space-y-1.5">
+                <button type="button" onclick="reopenSplash()" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-300 hover:bg-white/15 transition">
+                    <span>&#10024; Replay Intro</span>
+                </button>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    Smart Loyalty <span class="text-emerald-400">Management System</span>
+                </h2>
+                <p id="authLiveTicker" class="text-xs text-indigo-200/90 mono">Initializing loyalty engine...</p>
+            </div>
+
+            <div class="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 p-7 sm:p-8 float-card">
+                <div class="flex items-center justify-between mb-5">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        smart_loyalty_db Connected
+                    </span>
+                    <div class="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs font-medium">
+                        <button type="button" id="btnShowLogin" onclick="toggleAuthMode('login')" class="px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-900">Sign In</button>
+                        <button type="button" id="btnShowRegister" onclick="toggleAuthMode('register')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Register</button>
+                    </div>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Welcome back</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Sign in to the Admin Console or Customer Loyalty Wallet.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Email Address</label>
+                        <input type="email" id="loginEmail" required value="admin@smartloyalty.io"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                        <input type="password" id="loginPassword" required value="Password123!"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition">
+                        Sign In
+                    </button>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <p class="text-xs text-slate-500 mb-2 font-medium">Quick One-Click Demo Accounts:</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="quickLogin('admin@smartloyalty.io')" class="p-2.5 text-left rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 transition">
+                                <div class="text-xs font-bold text-indigo-700">Admin Role</div>
+                                <div class="text-[11px] text-slate-500 truncate">admin@smartloyalty.io</div>
+                            </button>
+                            <button type="button" onclick="quickLogin('aarav.sharma@example.com')" class="p-2.5 text-left rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60 transition">
+                                <div class="text-xs font-bold text-emerald-700">Customer (Platinum)</div>
+                                <div class="text-[11px] text-slate-500 truncate">aarav.sharma@example.com</div>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="space-y-4 hidden">
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Create Member Account</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Starts at BRONZE tier with automated point tracking.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
+                        <input type="text" id="regName" required placeholder="Alex Morgan"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Email Address</label>
+                        <input type="email" id="regEmail" required placeholder="alex@example.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Phone</label>
+                        <input type="text" id="regPhone" placeholder="+1-555-0199"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password (min 8 chars)</label>
+                        <input type="password" id="regPassword" required minlength="8" value="Password123!"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition">
+                        Register &amp; Sign In
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <!-- Mobile Backdrop -->
+        <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 text-slate-200 flex flex-col p-4 transition-transform -translate-x-full lg:translate-x-0">
+            <div class="flex items-center justify-between px-2 py-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white shadow">SL</div>
+                    <div>
+                        <div class="font-bold text-white text-base leading-tight">SmartLoyalty</div>
+                        <div class="text-[11px] text-indigo-300 mono">MySQL + Flask Engine</div>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">&times;</button>
+            </div>
+
+            <nav id="sidebarNav" class="flex-1 space-y-1 overflow-y-auto"></nav>
+
+            <div class="pt-4 mt-4 border-t border-slate-800 space-y-3">
+                <div class="px-2">
+                    <div id="sidebarUserName" class="text-sm font-semibold text-white truncate">Admin</div>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span id="sidebarUserRole" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">ADMIN</span>
+                        <span id="sidebarUserTier" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 hidden">PLATINUM</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="switchRoleDemo()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+                        Switch Role
+                    </button>
+                    <button onclick="logout()" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-medium text-rose-300 transition">
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Interactive System Banner Strip -->
+            <div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs border-b border-indigo-800/60">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold tracking-wider uppercase text-[10px] shrink-0">LIVE SYSTEM</span>
+                    <span class="font-bold tracking-wide text-indigo-100 truncate">SMART LOYALTY MANAGEMENT SYSTEM</span>
+                    <span class="hidden md:inline text-indigo-300/80">—</span>
+                    <span id="headerInteractiveMarquee" class="hidden md:inline text-emerald-300/95 font-medium truncate">Earn points on every purchase &bull; Unlock Platinum rewards</span>
+                </div>
+                <button onclick="reopenSplash()" class="text-[11px] text-indigo-200 hover:text-white underline shrink-0">Welcome Screen</button>
+            </div>
+
+            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100">
+                        &#9776;
+                    </button>
+                    <div>
+                        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900">Dashboard</h2>
+                        <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block">Real-time transactional loyalty engine</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="navigate('sql_console')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        SQL Audit Log (<span id="sqlLogCount">0</span>)
+                    </button>
+                    <button onclick="resetDemoDatabase()" title="Reset sample data" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-600 transition">
+                        Reset DB
+                    </button>
+                </div>
+            </header>
+
+            <main id="mainContent" class="p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+        </div>
+    </div>
+
+    <!-- UNIVERSAL MODAL -->
+    <div id="appModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modalTitle" class="font-bold text-slate-900">Modal</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+            </div>
+            <div id="modalBody" class="p-6"></div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+<script>
+/* ============================================================================
+   1. NORMALIZED RELATIONAL DATABASE LAYER (smart_loyalty_db)
+   Mirrors schema.sql, functions.sql, triggers.sql, procedures.sql, views.sql
+   ============================================================================ */
+const STORAGE_KEY = "smart_loyalty_db_v1";
+
+function createInitialDatabase() {
+    return {
+        users: [
+            { user_id: 1, full_name: "System Administrator", email: "admin@smartloyalty.io", phone: "+1-555-0100", role: "ADMIN", status: "ACTIVE", created_at: "2025-01-01" },
+            { user_id: 2, full_name: "Aarav Sharma", email: "aarav.sharma@example.com", phone: "+1-555-0101", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-02-10" },
+            { user_id: 3, full_name: "Elena Rostova", email: "elena.rostova@example.com", phone: "+1-555-0102", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-03-15" },
+            { user_id: 4, full_name: "Marcus Vance", email: "marcus.vance@example.com", phone: "+1-555-0103", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-05-01" },
+            { user_id: 5, full_name: "Priya Nair", email: "priya.nair@example.com", phone: "+1-555-0104", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-04-12" },
+            { user_id: 6, full_name: "Liam O'Connor", email: "liam.oconnor@example.com", phone: "+1-555-0105", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-08-20" },
+            { user_id: 7, full_name: "Chloe Dubois", email: "chloe.dubois@example.com", phone: "+1-555-0106", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-06-18" },
+            { user_id: 8, full_name: "Devon Brooks", email: "devon.brooks@example.com", phone: "+1-555-0107", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-10-05" },
+            { user_id: 9, full_name: "Sofia Alvarez", email: "sofia.alvarez@example.com", phone: "+1-555-0108", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-02-28" },
+            { user_id: 10, full_name: "Kenji Takahashi", email: "kenji.takahashi@example.com", phone: "+1-555-0109", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-01-19" },
+            { user_id: 11, full_name: "Hannah Abbott", email: "hannah.abbott@example.com", phone: "+1-555-0110", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-11-11" },
+            { user_id: 12, full_name: "Noah Lindqvist", email: "noah.lindqvist@example.com", phone: "+1-555-0111", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-07-07" },
+            { user_id: 13, full_name: "Zara Mensah", email: "zara.mensah@example.com", phone: "+1-555-0112", role: "CUSTOMER", status: "ACTIVE", created_at: "2026-01-14" },
+            { user_id: 14, full_name: "Ethan Morales", email: "ethan.morales@example.com", phone: "+1-555-0113", role: "CUSTOMER", status: "ACTIVE", created_at: "2026-02-02" },
+            { user_id: 15, full_name: "Maya Lin", email: "maya.lin@example.com", phone: "+1-555-0114", role: "CUSTOMER", status: "ACTIVE", created_at: "2025-09-22" },
+            { user_id: 16, full_name: "Lucas Bennett", email: "lucas.bennett@example.com", phone: "+1-555-0115", role: "CUSTOMER", status: "ACTIVE", created_at: "2026-03-09" },
+            { user_id: 17, full_name: "Nadia Karim", email: "nadia.karim@example.com", phone: "+1-555-0116", role: "CUSTOMER", status: "INACTIVE", created_at: "2025-06-30" }
+        ],
+        customers: [
+            { customer_id: 1, user_id: 2, loyalty_tier: "PLATINUM", registration_date: "2025-02-10", total_points_earned: 4200, total_points_redeemed: 800 },
+            { customer_id: 2, user_id: 3, loyalty_tier: "GOLD", registration_date: "2025-03-15", total_points_earned: 2150, total_points_redeemed: 500 },
+            { customer_id: 3, user_id: 4, loyalty_tier: "SILVER", registration_date: "2025-05-01", total_points_earned: 980, total_points_redeemed: 200 },
+            { customer_id: 4, user_id: 5, loyalty_tier: "GOLD", registration_date: "2025-04-12", total_points_earned: 1840, total_points_redeemed: 400 },
+            { customer_id: 5, user_id: 6, loyalty_tier: "BRONZE", registration_date: "2025-08-20", total_points_earned: 320, total_points_redeemed: 0 },
+            { customer_id: 6, user_id: 7, loyalty_tier: "SILVER", registration_date: "2025-06-18", total_points_earned: 1120, total_points_redeemed: 300 },
+            { customer_id: 7, user_id: 8, loyalty_tier: "BRONZE", registration_date: "2025-10-05", total_points_earned: 190, total_points_redeemed: 0 },
+            { customer_id: 8, user_id: 9, loyalty_tier: "GOLD", registration_date: "2025-02-28", total_points_earned: 1650, total_points_redeemed: 600 },
+            { customer_id: 9, user_id: 10, loyalty_tier: "PLATINUM", registration_date: "2025-01-19", total_points_earned: 3890, total_points_redeemed: 1000 },
+            { customer_id: 10, user_id: 11, loyalty_tier: "BRONZE", registration_date: "2025-11-11", total_points_earned: 250, total_points_redeemed: 0 },
+            { customer_id: 11, user_id: 12, loyalty_tier: "SILVER", registration_date: "2025-07-07", total_points_earned: 840, total_points_redeemed: 150 },
+            { customer_id: 12, user_id: 13, loyalty_tier: "BRONZE", registration_date: "2026-01-14", total_points_earned: 0, total_points_redeemed: 0 },
+            { customer_id: 13, user_id: 14, loyalty_tier: "BRONZE", registration_date: "2026-02-02", total_points_earned: 140, total_points_redeemed: 0 },
+            { customer_id: 14, user_id: 15, loyalty_tier: "SILVER", registration_date: "2025-09-22", total_points_earned: 760, total_points_redeemed: 0 },
+            { customer_id: 15, user_id: 16, loyalty_tier: "BRONZE", registration_date: "2026-03-09", total_points_earned: 0, total_points_redeemed: 0 },
+            { customer_id: 16, user_id: 17, loyalty_tier: "BRONZE", registration_date: "2025-06-30", total_points_earned: 110, total_points_redeemed: 0 }
+        ],
+        rewards: [
+            { reward_id: 1, reward_name: "$10 Off Next Purchase", description: "Instant discount voucher on any order above $30", points_required: 150, stock_quantity: 50, reward_category: "Vouchers", status: "ACTIVE" },
+            { reward_id: 2, reward_name: "$25 Gift Card", description: "Digital gift card valid across all stores and online", points_required: 350, stock_quantity: 25, reward_category: "Gift Cards", status: "ACTIVE" },
+            { reward_id: 3, reward_name: "Free Express Shipping", description: "Complimentary priority shipping on your next order", points_required: 100, stock_quantity: 100, reward_category: "Shipping", status: "ACTIVE" },
+            { reward_id: 4, reward_name: "VIP Lounge Pass", description: "Priority support and early access to seasonal drops", points_required: 500, stock_quantity: 10, reward_category: "Experiences", status: "ACTIVE" },
+            { reward_id: 5, reward_name: "$50 Store Credit", description: "Direct account credit toward any product", points_required: 750, stock_quantity: 12, reward_category: "Gift Cards", status: "ACTIVE" },
+            { reward_id: 6, reward_name: "Insulated Steel Tumbler", description: "Limited-edition 20oz matte stainless steel tumbler", points_required: 400, stock_quantity: 4, reward_category: "Merchandise", status: "ACTIVE" },
+            { reward_id: 7, reward_name: "Canvas Tote Bag", description: "Heavyweight organic cotton loyalty tote", points_required: 200, stock_quantity: 3, reward_category: "Merchandise", status: "ACTIVE" },
+            { reward_id: 8, reward_name: "15% Anniversary Discount", description: "Special 15% off coupon for loyal members", points_required: 250, stock_quantity: 40, reward_category: "Vouchers", status: "ACTIVE" },
+            { reward_id: 9, reward_name: "Mystery Tech Gadget", description: "Curated desk accessory bundle", points_required: 900, stock_quantity: 0, reward_category: "Merchandise", status: "OUT_OF_STOCK" },
+            { reward_id: 10, reward_name: "Free Annual Membership Perk", description: "Waived service fee for 12 months", points_required: 600, stock_quantity: 15, reward_category: "Experiences", status: "ACTIVE" },
+            { reward_id: 11, reward_name: "$100 VIP Voucher", description: "High-value reward for top-tier members", points_required: 1200, stock_quantity: 5, reward_category: "Vouchers", status: "ACTIVE" },
+            { reward_id: 12, reward_name: "Complimentary Gift Wrap", description: "Premium gift wrapping on up to 5 orders", points_required: 80, stock_quantity: 60, reward_category: "Shipping", status: "ACTIVE" }
+        ],
+        transactions: [
+            { transaction_id: 1, customer_id: 1, transaction_type: "PURCHASE", amount: 1200.00, points: 120, transaction_date: "2026-06-10T14:20:00", description: "Flagship electronics order" },
+            { transaction_id: 2, customer_id: 1, transaction_type: "PURCHASE", amount: 2500.00, points: 250, transaction_date: "2026-08-14T11:05:00", description: "Home office setup" },
+            { transaction_id: 3, customer_id: 1, transaction_type: "PURCHASE", amount: 1800.00, points: 180, transaction_date: "2026-10-22T16:40:00", description: "Autumn collection purchase" },
+            { transaction_id: 4, customer_id: 1, transaction_type: "PURCHASE", amount: 950.00, points: 95, transaction_date: "2026-11-15T10:15:00", description: "Accessory bundle" },
+            { transaction_id: 5, customer_id: 2, transaction_type: "PURCHASE", amount: 850.00, points: 85, transaction_date: "2026-07-04T15:30:00", description: "Online store purchase" },
+            { transaction_id: 6, customer_id: 2, transaction_type: "PURCHASE", amount: 1300.00, points: 130, transaction_date: "2026-09-19T13:10:00", description: "Seasonal sale order" },
+            { transaction_id: 7, customer_id: 2, transaction_type: "PURCHASE", amount: 650.00, points: 65, transaction_date: "2026-11-10T18:20:00", description: "Repeat order" },
+            { transaction_id: 8, customer_id: 3, transaction_type: "PURCHASE", amount: 480.00, points: 48, transaction_date: "2026-05-12T09:45:00", description: "Spring order" },
+            { transaction_id: 9, customer_id: 3, transaction_type: "PURCHASE", amount: 500.00, points: 50, transaction_date: "2026-10-02T17:00:00", description: "Fall order" },
+            { transaction_id: 10, customer_id: 4, transaction_type: "PURCHASE", amount: 940.00, points: 94, transaction_date: "2026-08-25T12:15:00", description: "Member order" },
+            { transaction_id: 11, customer_id: 4, transaction_type: "PURCHASE", amount: 900.00, points: 90, transaction_date: "2026-11-18T14:50:00", description: "November purchase" },
+            { transaction_id: 12, customer_id: 5, transaction_type: "PURCHASE", amount: 320.00, points: 32, transaction_date: "2026-09-01T11:00:00", description: "Starter purchase" },
+            { transaction_id: 13, customer_id: 6, transaction_type: "PURCHASE", amount: 620.00, points: 62, transaction_date: "2026-07-29T16:25:00", description: "Summer order" },
+            { transaction_id: 14, customer_id: 6, transaction_type: "PURCHASE", amount: 500.00, points: 50, transaction_date: "2026-10-15T10:40:00", description: "Autumn order" },
+            { transaction_id: 15, customer_id: 7, transaction_type: "PURCHASE", amount: 190.00, points: 19, transaction_date: "2026-06-18T13:55:00", description: "First order" },
+            { transaction_id: 16, customer_id: 8, transaction_type: "PURCHASE", amount: 850.00, points: 85, transaction_date: "2026-08-11T15:10:00", description: "Mid-year purchase" },
+            { transaction_id: 17, customer_id: 8, transaction_type: "PURCHASE", amount: 800.00, points: 80, transaction_date: "2026-11-05T09:30:00", description: "November order" },
+            { transaction_id: 18, customer_id: 9, transaction_type: "PURCHASE", amount: 1990.00, points: 199, transaction_date: "2026-07-21T17:45:00", description: "Premium order" },
+            { transaction_id: 19, customer_id: 9, transaction_type: "PURCHASE", amount: 1900.00, points: 190, transaction_date: "2026-10-29T14:05:00", description: "October order" },
+            { transaction_id: 20, customer_id: 10, transaction_type: "PURCHASE", amount: 250.00, points: 25, transaction_date: "2026-06-05T10:00:00", description: "Initial purchase" },
+            { transaction_id: 21, customer_id: 11, transaction_type: "PURCHASE", amount: 440.00, points: 44, transaction_date: "2026-08-30T16:15:00", description: "Summer order" },
+            { transaction_id: 22, customer_id: 11, transaction_type: "PURCHASE", amount: 400.00, points: 40, transaction_date: "2026-11-12T11:20:00", description: "November order" },
+            { transaction_id: 23, customer_id: 13, transaction_type: "PURCHASE", amount: 140.00, points: 14, transaction_date: "2026-05-20T12:30:00", description: "Spring order" },
+            { transaction_id: 24, customer_id: 14, transaction_type: "PURCHASE", amount: 360.00, points: 36, transaction_date: "2026-09-14T15:40:00", description: "September order" },
+            { transaction_id: 25, customer_id: 14, transaction_type: "PURCHASE", amount: 400.00, points: 40, transaction_date: "2026-11-19T16:00:00", description: "Recent order" },
+            { transaction_id: 26, customer_id: 16, transaction_type: "PURCHASE", amount: 110.00, points: 11, transaction_date: "2026-04-10T09:15:00", description: "Early order" },
+            { transaction_id: 27, customer_id: 1, transaction_type: "BONUS", amount: 0.00, points: 250, transaction_date: "2026-07-01T00:00:00", description: "Platinum milestone bonus" },
+            { transaction_id: 28, customer_id: 2, transaction_type: "BONUS", amount: 0.00, points: 100, transaction_date: "2026-09-20T00:00:00", description: "Gold tier welcome bonus" },
+            { transaction_id: 29, customer_id: 8, transaction_type: "BONUS", amount: 0.00, points: 100, transaction_date: "2026-09-01T00:00:00", description: "Referral bonus" },
+            { transaction_id: 30, customer_id: 9, transaction_type: "BONUS", amount: 0.00, points: 200, transaction_date: "2026-08-01T00:00:00", description: "VIP campaign bonus" }
+        ],
+        redemptions: [
+            { redemption_id: 1, customer_id: 1, reward_id: 2, points_used: 350, redemption_date: "2026-08-20T10:30:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8001" },
+            { redemption_id: 2, customer_id: 1, reward_id: 3, points_used: 100, redemption_date: "2026-10-25T14:15:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8002" },
+            { redemption_id: 3, customer_id: 2, reward_id: 1, points_used: 150, redemption_date: "2026-09-22T16:00:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8003" },
+            { redemption_id: 4, customer_id: 2, reward_id: 2, points_used: 350, redemption_date: "2026-11-12T09:50:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8004" },
+            { redemption_id: 5, customer_id: 3, reward_id: 1, points_used: 150, redemption_date: "2026-10-08T11:25:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8005" },
+            { redemption_id: 6, customer_id: 4, reward_id: 6, points_used: 400, redemption_date: "2026-11-19T13:40:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8006" },
+            { redemption_id: 7, customer_id: 8, reward_id: 2, points_used: 350, redemption_date: "2026-09-15T17:10:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8007" },
+            { redemption_id: 8, customer_id: 9, reward_id: 4, points_used: 500, redemption_date: "2026-10-30T12:05:00", redemption_status: "COMPLETED", redemption_code: "RDM-2026-8008" }
+        ],
+        loyalty_points: [
+            { points_id: 1, customer_id: 1, transaction_id: 4, points_earned: 95, points_redeemed: 0, balance: 3400, created_at: "2026-11-15T10:15:00" },
+            { points_id: 2, customer_id: 2, transaction_id: 7, points_earned: 65, points_redeemed: 0, balance: 1650, created_at: "2026-11-10T18:20:00" },
+            { points_id: 3, customer_id: 4, transaction_id: 11, points_earned: 90, points_redeemed: 0, balance: 1440, created_at: "2026-11-18T14:50:00" }
+        ],
+        feedback: [
+            { feedback_id: 1, customer_id: 1, rating: 5, comments: "Fast point crediting and great Platinum perks.", created_at: "2026-11-16T09:00:00" },
+            { feedback_id: 2, customer_id: 2, rating: 5, comments: "Redeeming gift cards took seconds.", created_at: "2026-11-13T12:15:00" },
+            { feedback_id: 3, customer_id: 4, rating: 4, comments: "Smooth checkout and helpful support team.", created_at: "2026-11-20T15:30:00" }
+        ],
+        notifications: [
+            { notification_id: 1, customer_id: 1, message: "Welcome to Platinum Tier! Enjoy priority rewards.", notification_date: "2026-11-15T10:15:00", status: "UNREAD" },
+            { notification_id: 2, customer_id: 1, message: "You earned 95 loyalty points! Current balance: 3400 pts.", notification_date: "2026-11-15T10:15:05", status: "UNREAD" },
+            { notification_id: 3, customer_id: 2, message: "Redeemed 350 pts. Code: RDM-2026-8004", notification_date: "2026-11-12T09:50:00", status: "READ" }
+        ],
+        sql_audit_log: []
+    };
+}
+
+let db = loadDatabase();
+let currentUser = null;
+let currentRoute = "admin_dashboard";
+let chartInstances = {};
+
+function loadDatabase() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    const fresh = createInitialDatabase();
+    saveDatabase(fresh);
+    return fresh;
+}
+
+function saveDatabase(state = db) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function resetDemoDatabase() {
+    db = createInitialDatabase();
+    logSql("DDL/DML RESET", "SOURCE database/schema.sql; SOURCE database/sample_data.sql;", "COMMIT");
+    saveDatabase();
+    if (currentUser) {
+        const refreshed = db.users.find(u => u.email === currentUser.email);
+        if (refreshed) loginAsUser(refreshed);
+    }
+    showToast("Database reset to initial sample dataset", "success");
+    renderCurrentRoute();
+}
+
+function logSql(operation, sql, status = "COMMIT", params = []) {
+    db.sql_audit_log.unshift({
+        id: db.sql_audit_log.length + 1,
+        timestamp: new Date().toLocaleTimeString(),
+        operation,
+        sql: sql.trim(),
+        params: JSON.stringify(params),
+        status
+    });
+    if (db.sql_audit_log.length > 60) db.sql_audit_log.pop();
+    saveDatabase();
+    const badge = document.getElementById("sqlLogCount");
+    if (badge) badge.textContent = db.sql_audit_log.length;
+}
+
+/* ============================================================================
+   2. SQL FUNCTIONS, TRIGGERS & STORED PROCEDURES ENGINE
+   ============================================================================ */
+
+// SQL Function: CalculatePoints(amount)
+function sqlCalculatePoints(amount) {
+    const val = Number(amount);
+    if (!val || val <= 0) return 0;
+    return Math.floor(val / 10);
+}
+
+// SQL Function: GetCustomerTier(points)
+function sqlGetCustomerTier(points) {
+    if (!points || points < 500) return "BRONZE";
+    if (points < 1500) return "SILVER";
+    if (points < 3500) return "GOLD";
+    return "PLATINUM";
+}
+
+// Stored Procedure: AddPurchaseAndPoints(p_customer_id, p_amount, p_description)
+function callAddPurchaseAndPoints(customerId, amount, description) {
+    const cid = Number(customerId);
+    const amt = Number(amount);
+    try {
+        const cust = db.customers.find(c => c.customer_id === cid);
+        if (!cust) throw new Error("SQLSTATE 45000: Customer not found");
+        if (!amt || amt <= 0) throw new Error("SQLSTATE 45000: Purchase amount must be greater than zero");
+
+        const pts = sqlCalculatePoints(amt);
+        const newTxId = (db.transactions.reduce((m, t) => Math.max(m, t.transaction_id), 0)) + 1;
+        const tx = {
+            transaction_id: newTxId,
+            customer_id: cid,
+            transaction_type: "PURCHASE",
+            amount: amt,
+            points: pts,
+            transaction_date: new Date().toISOString(),
+            description: description || "Store purchase"
+        };
+        db.transactions.push(tx);
+
+        // Trigger: trg_after_transaction_insert
+        if (pts > 0) {
+            cust.total_points_earned += pts;
+            cust.loyalty_tier = sqlGetCustomerTier(cust.total_points_earned);
+            const balance = cust.total_points_earned - cust.total_points_redeemed;
+
+            db.loyalty_points.push({
+                points_id: db.loyalty_points.length + 1,
+                customer_id: cid,
+                transaction_id: newTxId,
+                points_earned: pts,
+                points_redeemed: 0,
+                balance,
+                created_at: new Date().toISOString()
+            });
+
+            db.notifications.unshift({
+                notification_id: db.notifications.length + 1,
+                customer_id: cid,
+                message: `You earned ${pts} loyalty points! Current balance: ${balance} pts.`,
+                notification_date: new Date().toISOString(),
+                status: "UNREAD"
+            });
+        }
+
+        logSql(
+            "CALL AddPurchaseAndPoints",
+            `START TRANSACTION;\nCALL AddPurchaseAndPoints(%s, %s, %s, @pts, @tx_id);\n-- Trigger trg_after_transaction_insert updated tier=${cust.loyalty_tier}\nCOMMIT;`,
+            "COMMIT",
+            [cid, amt, description || "Store purchase"]
+        );
+        saveDatabase();
+        return { transaction_id: newTxId, points_awarded: pts, new_tier: cust.loyalty_tier };
+    } catch (err) {
+        logSql(
+            "CALL AddPurchaseAndPoints",
+            `START TRANSACTION;\nCALL AddPurchaseAndPoints(%s, %s, %s, @pts, @tx_id);\n-- ${err.message}\nROLLBACK;`,
+            "ROLLBACK",
+            [cid, amt, description]
+        );
+        throw err;
+    }
+}
+
+// Stored Procedure: RedeemReward(p_customer_id, p_reward_id) with Atomic Rollback
+function callRedeemReward(customerId, rewardId) {
+    const cid = Number(customerId);
+    const rid = Number(rewardId);
+
+    // Snapshot for atomic rollback
+    const snapshot = JSON.stringify({
+        customers: db.customers,
+        rewards: db.rewards,
+        redemptions: db.redemptions,
+        loyalty_points: db.loyalty_points,
+        notifications: db.notifications
+    });
+
+    try {
+        const reward = db.rewards.find(r => r.reward_id === rid);
+        if (!reward) throw new Error("SQLSTATE 45000: Reward does not exist");
+        if (reward.status !== "ACTIVE" || reward.stock_quantity <= 0) {
+            throw new Error("SQLSTATE 45000: Reward is inactive or out of stock");
+        }
+
+        const cust = db.customers.find(c => c.customer_id === cid);
+        if (!cust) throw new Error("SQLSTATE 45000: Customer not found");
+
+        const available = cust.total_points_earned - cust.total_points_redeemed;
+        if (available < reward.points_required) {
+            throw new Error(`SQLSTATE 45000: Insufficient loyalty points (Need ${reward.points_required}, Available ${available})`);
+        }
+
+        // 1. Update stock + Trigger trg_before_reward_update_stock
+        reward.stock_quantity -= 1;
+        if (reward.stock_quantity < 0) throw new Error("SQLSTATE 45000: Reward stock_quantity cannot be negative");
+        if (reward.stock_quantity === 0 && reward.status === "ACTIVE") {
+            reward.status = "OUT_OF_STOCK";
+        }
+
+        // 2. Deduct points
+        cust.total_points_redeemed += reward.points_required;
+        const remaining = cust.total_points_earned - cust.total_points_redeemed;
+
+        // 3. Insert redemption
+        const code = "RDM-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const newRdmId = (db.redemptions.reduce((m, r) => Math.max(m, r.redemption_id), 0)) + 1;
+        db.redemptions.push({
+            redemption_id: newRdmId,
+            customer_id: cid,
+            reward_id: rid,
+            points_used: reward.points_required,
+            redemption_date: new Date().toISOString(),
+            redemption_status: "COMPLETED",
+            redemption_code: code
+        });
+
+        // 4. Trigger trg_after_redemption_insert
+        db.loyalty_points.push({
+            points_id: db.loyalty_points.length + 1,
+            customer_id: cid,
+            transaction_id: null,
+            points_earned: 0,
+            points_redeemed: reward.points_required,
+            balance: remaining,
+            created_at: new Date().toISOString()
+        });
+
+        db.notifications.unshift({
+            notification_id: db.notifications.length + 1,
+            customer_id: cid,
+            message: `Redeemed ${reward.points_required} pts for "${reward.reward_name}". Code: ${code}`,
+            notification_date: new Date().toISOString(),
+            status: "UNREAD"
+        });
+
+        logSql(
+            "CALL RedeemReward",
+            `START TRANSACTION;\nSELECT points_required, stock_quantity FROM rewards WHERE reward_id = %s FOR UPDATE;\nCALL RedeemReward(%s, %s, '${code}', @rdm_id, @rem);\nCOMMIT;`,
+            "COMMIT",
+            [rid, cid, rid]
+        );
+        saveDatabase();
+        return { redemption_id: newRdmId, redemption_code: code, remaining_points: remaining, reward_name: reward.reward_name };
+    } catch (err) {
+        // Atomic Rollback
+        const restored = JSON.parse(snapshot);
+        db.customers = restored.customers;
+        db.rewards = restored.rewards;
+        db.redemptions = restored.redemptions;
+        db.loyalty_points = restored.loyalty_points;
+        db.notifications = restored.notifications;
+
+        logSql(
+            "CALL RedeemReward",
+            `START TRANSACTION;\nCALL RedeemReward(%s, %s, @code, @rdm_id, @rem);\n-- ${err.message}\nROLLBACK;`,
+            "ROLLBACK",
+            [cid, rid]
+        );
+        saveDatabase();
+        throw err;
+    }
+}
+
+/* ============================================================================
+   3. SQL VIEWS & ANALYTICAL QUERY HELPERS
+   ============================================================================ */
+function viewCustomerLoyaltySummary() {
+    return db.customers.map(c => {
+        const u = db.users.find(user => user.user_id === c.user_id) || {};
+        const purchases = db.transactions.filter(t => t.customer_id === c.customer_id && t.transaction_type === "PURCHASE");
+        const redemptions = db.redemptions.filter(r => r.customer_id === c.customer_id && r.redemption_status === "COMPLETED");
+        return {
+            ...c,
+            full_name: u.full_name || "Unknown",
+            email: u.email || "",
+            phone: u.phone || "",
+            user_status: u.status || "ACTIVE",
+            available_points: c.total_points_earned - c.total_points_redeemed,
+            purchase_count: purchases.length,
+            total_spend: purchases.reduce((s, t) => s + Number(t.amount), 0),
+            redemption_count: redemptions.length
+        };
+    });
+}
+
+function viewMonthlyTransactionSummary() {
+    const map = {};
+    db.transactions.forEach(t => {
+        const ym = t.transaction_date.slice(0, 7);
+        if (!map[ym]) map[ym] = { month_year: ym, total_transactions: 0, revenue: 0, points_issued: 0 };
+        map[ym].total_transactions += 1;
+        if (t.transaction_type === "PURCHASE") map[ym].revenue += Number(t.amount);
+        if (t.points > 0) map[ym].points_issued += Number(t.points);
+    });
+    return Object.values(map).sort((a, b) => a.month_year.localeCompare(b.month_year));
+}
+
+function viewRewardRedemptionSummary() {
+    return db.rewards.map(rw => {
+        const rdms = db.redemptions.filter(r => r.reward_id === rw.reward_id && r.redemption_status === "COMPLETED");
+        return {
+            ...rw,
+            times_redeemed: rdms.length,
+            total_points_redeemed: rdms.reduce((s, r) => s + Number(r.points_used), 0)
+        };
+    }).sort((a, b) => b.times_redeemed - a.times_redeemed);
+}
+
+/* ============================================================================
+   4. AUTHENTICATION & NAVIGATION
+   ============================================================================ */
+function toggleAuthMode(mode) {
+    const loginF = document.getElementById("loginForm");
+    const regF = document.getElementById("registerForm");
+    const btnL = document.getElementById("btnShowLogin");
+    const btnR = document.getElementById("btnShowRegister");
+    if (mode === "login") {
+        loginF.classList.remove("hidden");
+        regF.classList.add("hidden");
+        btnL.className = "px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-900";
+        btnR.className = "px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900";
+    } else {
+        loginF.classList.add("hidden");
+        regF.classList.remove("hidden");
+        btnR.className = "px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-900";
+        btnL.className = "px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900";
+    }
+}
+
+function quickLogin(email) {
+    document.getElementById("loginEmail").value = email;
+    document.getElementById("loginPassword").value = "Password123!";
+    document.getElementById("loginForm").dispatchEvent(new Event("submit"));
+}
+
+document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const pw = document.getElementById("loginPassword").value;
+
+    const user = db.users.find(u => u.email.toLowerCase() === email);
+    logSql("SELECT AUTH", "SELECT u.*, c.customer_id FROM users u LEFT JOIN customers c ON u.user_id = c.user_id WHERE u.email = %s;", user ? "OK" : "EMPTY", [email]);
+
+    if (!user || user.status !== "ACTIVE" || pw.length < 6) {
+        showToast("Invalid credentials or inactive account", "error");
+        return;
+    }
+    loginAsUser(user);
+    showToast(`Signed in as ${user.full_name}`, "success");
+});
+
+document.getElementById("registerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fullName = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const phone = document.getElementById("regPhone").value.trim() || null;
+
+    if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast("Email already registered", "error");
+        return;
+    }
+
+    const newUserId = db.users.reduce((m, u) => Math.max(m, u.user_id), 0) + 1;
+    const newCustId = db.customers.reduce((m, c) => Math.max(m, c.customer_id), 0) + 1;
+    const newUser = {
+        user_id: newUserId,
+        full_name: fullName,
+        email,
+        phone,
+        role: "CUSTOMER",
+        status: "ACTIVE",
+        created_at: new Date().toISOString().slice(0, 10)
+    };
+    db.users.push(newUser);
+    db.customers.push({
+        customer_id: newCustId,
+        user_id: newUserId,
+        loyalty_tier: "BRONZE",
+        registration_date: new Date().toISOString().slice(0, 10),
+        total_points_earned: 0,
+        total_points_redeemed: 0
+    });
+    db.notifications.unshift({
+        notification_id: db.notifications.length + 1,
+        customer_id: newCustId,
+        message: "Welcome to Smart Loyalty! Start shopping to earn points.",
+        notification_date: new Date().toISOString(),
+        status: "UNREAD"
+    });
+
+    logSql(
+        "INSERT REGISTER",
+        "START TRANSACTION;\nINSERT INTO users (...) VALUES (%s, %s, 'CUSTOMER', 'ACTIVE');\nINSERT INTO customers (...) VALUES (LAST_INSERT_ID(), 'BRONZE', CURDATE(), 0, 0);\nCOMMIT;",
+        "COMMIT",
+        [fullName, email]
+    );
+    saveDatabase();
+    loginAsUser(newUser);
+    showToast("Registration complete! Welcome to SmartLoyalty.", "success");
+});
+
+function loginAsUser(user) {
+    const cust = db.customers.find(c => c.user_id === user.user_id);
+    currentUser = { ...user, customer_id: cust ? cust.customer_id : null };
+    document.getElementById("authView").classList.add("hidden");
+    document.getElementById("appShell").classList.remove("hidden");
+    document.getElementById("sidebarUserName").textContent = currentUser.full_name;
+    document.getElementById("sidebarUserRole").textContent = currentUser.role;
+
+    const tierBadge = document.getElementById("sidebarUserTier");
+    if (cust) {
+        tierBadge.textContent = cust.loyalty_tier;
+        tierBadge.classList.remove("hidden");
+    } else {
+        tierBadge.classList.add("hidden");
+    }
+
+    document.getElementById("sqlLogCount").textContent = db.sql_audit_log.length;
+    buildSidebarNav();
+    navigate(currentUser.role === "ADMIN" ? "admin_dashboard" : "customer_dashboard");
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById("appShell").classList.add("hidden");
+    document.getElementById("authView").classList.remove("hidden");
+}
+
+function switchRoleDemo() {
+    if (!currentUser) return;
+    if (currentUser.role === "ADMIN") {
+        const sampleCust = db.users.find(u => u.email === "aarav.sharma@example.com") || db.users.find(u => u.role === "CUSTOMER");
+        loginAsUser(sampleCust);
+        showToast(`Switched to Customer view (${sampleCust.full_name})`, "success");
+    } else {
+        const admin = db.users.find(u => u.role === "ADMIN");
+        loginAsUser(admin);
+        showToast("Switched to Admin Console", "success");
+    }
+}
+
+function toggleMobileSidebar(open) {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebarBackdrop");
+    if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+    } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+    }
+}
+
+function buildSidebarNav() {
+    const nav = document.getElementById("sidebarNav");
+    const adminItems = [
+        { id: "admin_dashboard", label: "Admin Dashboard", icon: "📊" },
+        { id: "customers", label: "Customers", icon: "👥" },
+        { id: "rewards", label: "Rewards Catalog", icon: "🎁" },
+        { id: "transactions", label: "Purchases & Ledger", icon: "💳" },
+        { id: "redemptions", label: "Redemptions", icon: "🎟️" },
+        { id: "reports", label: "SQL Reports & Charts", icon: "📈" },
+        { id: "sql_console", label: "Live SQL Audit Log", icon: "🗄️" }
+    ];
+    const customerItems = [
+        { id: "customer_dashboard", label: "My Loyalty Wallet", icon: "💎" },
+        { id: "rewards", label: "Browse & Redeem", icon: "🎁" },
+        { id: "transactions", label: "My Transactions", icon: "🧾" },
+        { id: "redemptions", label: "My Redemptions", icon: "🎟️" },
+        { id: "sql_console", label: "Live SQL Audit Log", icon: "🗄️" }
+    ];
+    const items = currentUser.role === "ADMIN" ? adminItems : customerItems;
+    nav.innerHTML = items.map(it => `
+        <button onclick="navigate('${it.id}')" data-route="${it.id}"
+            class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white transition text-left">
+            <span>${it.icon}</span>
+            <span>${it.label}</span>
+        </button>
+    `).join("");
+}
+
+function navigate(route) {
+    currentRoute = route;
+    toggleMobileSidebar(false);
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("tab-active", btn.dataset.route === route);
+    });
+    renderCurrentRoute();
+}
+
+function destroyCharts() {
+    Object.values(chartInstances).forEach(ch => ch && ch.destroy());
+    chartInstances = {};
+}
+
+/* ============================================================================
+   5. ROUTE RENDERERS
+   ============================================================================ */
+function renderCurrentRoute() {
+    destroyCharts();
+    const container = document.getElementById("mainContent");
+    const titles = {
+        admin_dashboard: ["Admin Overview", "KPIs, monthly sales, top loyal members & stock alerts"],
+        customer_dashboard: ["My Loyalty Wallet", "Track your tier, available points, activity & feedback"],
+        customers: ["Customer Management", "Add, update, search, filter by tier & inspect customer history"],
+        rewards: ["Rewards Catalog", currentUser.role === "ADMIN" ? "Manage reward inventory, points cost & active status" : "Redeem your loyalty points for instant reward codes"],
+        transactions: ["Transactions & Purchases", "Record purchases with automated CalculatePoints() allocation"],
+        redemptions: ["Reward Redemptions", "Verified redemption codes and point deductions"],
+        reports: ["SQL Reports & Analytics", "Aggregations, views, subqueries & cohort insights"],
+        sql_console: ["Live SQL Execution & Schema Inspector", "Inspect every parameterized query, trigger, procedure & rollback"]
+    };
+    const [t, sub] = titles[currentRoute] || ["SmartLoyalty", ""];
+    document.getElementById("pageTitle").textContent = t;
+    document.getElementById("pageSubtitle").textContent = sub;
+
+    switch (currentRoute) {
+        case "admin_dashboard": renderAdminDashboard(container); break;
+        case "customer_dashboard": renderCustomerDashboard(container); break;
+        case "customers": renderCustomersPage(container); break;
+        case "rewards": renderRewardsPage(container); break;
+        case "transactions": renderTransactionsPage(container); break;
+        case "redemptions": renderRedemptionsPage(container); break;
+        case "reports": renderReportsPage(container); break;
+        case "sql_console": renderSqlConsolePage(container); break;
+    }
+}
+
+/* --- 5A. ADMIN DASHBOARD --- */
+function renderAdminDashboard(container) {
+    const totalCustomers = db.customers.length;
+    const totalPointsIssued = db.customers.reduce((s, c) => s + c.total_points_earned, 0);
+    const activeRewards = db.rewards.filter(r => r.status === "ACTIVE").length;
+    const totalRedemptions = db.redemptions.filter(r => r.redemption_status === "COMPLETED").length;
+    const totalPurchaseVal = db.transactions.filter(t => t.transaction_type === "PURCHASE").reduce((s, t) => s + Number(t.amount), 0);
+
+    const monthly = viewMonthlyTransactionSummary().slice(-6);
+    const top5 = viewCustomerLoyaltySummary().sort((a, b) => b.total_points_earned - a.total_points_earned).slice(0, 5);
+    const recentTx = [...db.transactions].sort((a, b) => b.transaction_date.localeCompare(a.transaction_date)).slice(0, 6);
+    const lowStock = db.rewards.filter(r => r.stock_quantity <= 5).sort((a, b) => a.stock_quantity - b.stock_quantity);
+
+    logSql("SELECT OVERVIEW", "SELECT COUNT(*) FROM customers; CALL GetTopCustomers(5); SELECT * FROM monthly_transaction_summary;", "OK");
+
+    container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            ${kpiCard("Registered Customers", totalCustomers, "Active & enrolled members", "indigo")}
+            ${kpiCard("Points Issued", totalPointsIssued.toLocaleString() + " pts", "Lifetime earned across tiers", "emerald")}
+            ${kpiCard("Active Rewards", activeRewards, "Available in catalog", "violet")}
+            ${kpiCard("Total Redemptions", totalRedemptions, "Completed reward claims", "amber")}
+            ${kpiCard("Purchase Volume", formatCurrency(totalPurchaseVal), "Gross tracked spend", "slate")}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900">Monthly Revenue & Points Issued</h3>
+                    <span class="text-xs mono text-slate-400">monthly_transaction_summary</span>
+                </div>
+                <canvas id="adminSalesChart" height="150"></canvas>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900">Top 5 Loyal Customers</h3>
+                    <span class="text-xs mono text-slate-400">CALL GetTopCustomers(5)</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-xs uppercase text-slate-400">
+                                <th class="pb-2.5">Customer</th><th class="pb-2.5">Tier</th><th class="pb-2.5">Earned</th><th class="pb-2.5">Available</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${top5.map(c => `
+                                <tr class="hover:bg-slate-50/80">
+                                    <td class="py-2.5"><div class="font-semibold text-slate-900">${esc(c.full_name)}</div><div class="text-xs text-slate-400">${esc(c.email)}</div></td>
+                                    <td class="py-2.5">${tierPill(c.loyalty_tier)}</td>
+                                    <td class="py-2.5 font-medium">${c.total_points_earned.toLocaleString()}</td>
+                                    <td class="py-2.5 font-bold text-indigo-600">${c.available_points.toLocaleString()}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900">Recent Transactions</h3>
+                    <button onclick="navigate('transactions')" class="text-xs font-semibold text-indigo-600 hover:underline">+ Record Purchase</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-xs uppercase text-slate-400">
+                                <th class="pb-2.5">Customer</th><th class="pb-2.5">Type</th><th class="pb-2.5">Amount</th><th class="pb-2.5">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${recentTx.map(t => {
+                                const c = viewCustomerLoyaltySummary().find(x => x.customer_id === t.customer_id);
+                                return `<tr>
+                                    <td class="py-2.5 font-medium">${esc(c ? c.full_name : "Customer #" + t.customer_id)}</td>
+                                    <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${t.transaction_type}</span></td>
+                                    <td class="py-2.5">${formatCurrency(t.amount)}</td>
+                                    <td class="py-2.5 font-semibold text-emerald-600">+${t.points} pts</td>
+                                </tr>`;
+                            }).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900">Reward Stock Alerts (&le; 5 units)</h3>
+                    <button onclick="navigate('rewards')" class="text-xs font-semibold text-indigo-600 hover:underline">Manage Inventory</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-xs uppercase text-slate-400">
+                                <th class="pb-2.5">Reward</th><th class="pb-2.5">Category</th><th class="pb-2.5">Stock</th><th class="pb-2.5">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${lowStock.length ? lowStock.map(r => `
+                                <tr>
+                                    <td class="py-2.5 font-medium">${esc(r.reward_name)}</td>
+                                    <td class="py-2.5 text-slate-500">${esc(r.reward_category)}</td>
+                                    <td class="py-2.5 font-bold ${r.stock_quantity === 0 ? 'text-rose-600' : 'text-amber-600'}">${r.stock_quantity}</td>
+                                    <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.stock_quantity === 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${r.status}</span></td>
+                                </tr>
+                            `).join("") : `<tr><td colspan="4" class="py-4 text-slate-400">All reward stocks are healthy.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+
+    chartInstances.adminSales = new Chart(document.getElementById("adminSalesChart"), {
+        type: "bar",
+        data: {
+            labels: monthly.map(m => m.month_year),
+            datasets: [
+                { label: "Revenue ($)", data: monthly.map(m => m.revenue), backgroundColor: "#4f46e5", borderRadius: 6 },
+                { label: "Points Issued", data: monthly.map(m => m.points_issued), backgroundColor: "#10b981", borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "top" } } }
+    });
+}
+
+/* --- 5B. CUSTOMER DASHBOARD --- */
+function renderCustomerDashboard(container) {
+    const cid = currentUser.customer_id;
+    const summary = viewCustomerLoyaltySummary().find(c => c.customer_id === cid);
+    if (!summary) {
+        container.innerHTML = `<div class="bg-white p-6 rounded-2xl border">No customer profile linked to this account.</div>`;
+        return;
+    }
+    const myTx = db.transactions.filter(t => t.customer_id === cid).sort((a, b) => b.transaction_date.localeCompare(a.transaction_date));
+    const myRdm = db.redemptions.filter(r => r.customer_id === cid).sort((a, b) => b.redemption_date.localeCompare(a.redemption_date));
+    const myNotifs = db.notifications.filter(n => n.customer_id === cid).slice(0, 6);
+
+    logSql("CALL GetCustomerSummary", "CALL GetCustomerSummary(%s);", "OK", [cid]);
+
+    container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Available Balance", summary.available_points.toLocaleString() + " pts", "Ready to redeem now", "indigo")}
+            ${kpiCard("Lifetime Earned", summary.total_points_earned.toLocaleString() + " pts", "Across " + summary.purchase_count + " purchases", "emerald")}
+            ${kpiCard("Total Redeemed", summary.total_points_redeemed.toLocaleString() + " pts", summary.redemption_count + " rewards claimed", "amber")}
+            ${kpiCard("Loyalty Tier", summary.loyalty_tier, nextTierHint(summary.total_points_earned), "violet")}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900">Recent Loyalty Activity & Alerts</h3>
+                    <button onclick="navigate('rewards')" class="text-xs font-semibold text-indigo-600 hover:underline">Browse Rewards &rarr;</button>
+                </div>
+                <ul class="divide-y divide-slate-100">
+                    ${myNotifs.length ? myNotifs.map(n => `
+                        <li class="py-3 flex items-start justify-between gap-3 text-sm">
+                            <span class="text-slate-700">${esc(n.message)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 shrink-0">${n.status}</span>
+                        </li>
+                    `).join("") : `<li class="py-4 text-sm text-slate-400">No notifications yet.</li>`}
+                </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-bold text-slate-900 mb-3">Submit Program Feedback</h3>
+                <form id="custFeedbackForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Experience Rating (1–5)</label>
+                        <select id="fbRating" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="5">5 — Excellent</option>
+                            <option value="4">4 — Great</option>
+                            <option value="3">3 — Good</option>
+                            <option value="2">2 — Fair</option>
+                            <option value="1">1 — Needs Improvement</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Comments</label>
+                        <textarea id="fbComments" rows="2" required placeholder="Share your thoughts on rewards and points..."
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                        Send Feedback
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-bold text-slate-900 mb-3">My Transaction History</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b border-slate-100 text-xs uppercase text-slate-400"><th class="pb-2">Date</th><th class="pb-2">Type</th><th class="pb-2">Amount</th><th class="pb-2">Points</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${myTx.length ? myTx.map(t => `
+                                <tr>
+                                    <td class="py-2.5 text-slate-500">${new Date(t.transaction_date).toLocaleDateString()}</td>
+                                    <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100">${t.transaction_type}</span></td>
+                                    <td class="py-2.5">${formatCurrency(t.amount)}</td>
+                                    <td class="py-2.5 font-semibold text-emerald-600">+${t.points} pts</td>
+                                </tr>
+                            `).join("") : `<tr><td colspan="4" class="py-4 text-slate-400">No transactions yet.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-bold text-slate-900 mb-3">My Redeemed Rewards</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b border-slate-100 text-xs uppercase text-slate-400"><th class="pb-2">Reward</th><th class="pb-2">Code</th><th class="pb-2">Points</th><th class="pb-2">Status</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${myRdm.length ? myRdm.map(r => {
+                                const rw = db.rewards.find(x => x.reward_id === r.reward_id);
+                                return `<tr>
+                                    <td class="py-2.5 font-medium">${esc(rw ? rw.reward_name : "Reward #" + r.reward_id)}</td>
+                                    <td class="py-2.5"><code class="px-2 py-0.5 rounded bg-slate-100 text-xs font-semibold">${esc(r.redemption_code)}</code></td>
+                                    <td class="py-2.5">${r.points_used} pts</td>
+                                    <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">${r.redemption_status}</span></td>
+                                </tr>`;
+                            }).join("") : `<tr><td colspan="4" class="py-4 text-slate-400">No rewards redeemed yet.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById("custFeedbackForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rating = Number(document.getElementById("fbRating").value);
+        const comments = document.getElementById("fbComments").value.trim();
+        db.feedback.unshift({
+            feedback_id: db.feedback.length + 1,
+            customer_id: cid,
+            rating,
+            comments,
+            created_at: new Date().toISOString()
+        });
+        logSql("INSERT FEEDBACK", "INSERT INTO feedback (customer_id, rating, comments) VALUES (%s, %s, %s);", "COMMIT", [cid, rating, comments]);
+        saveDatabase();
+        e.target.reset();
+        showToast("Thank you! Your feedback has been recorded.", "success");
+    });
+}
+
+/* --- 5C. CUSTOMERS MANAGEMENT (ADMIN) --- */
+let custFilterState = { search: "", tier: "ALL" };
+
+function renderCustomersPage(container) {
+    let list = viewCustomerLoyaltySummary();
+    if (custFilterState.search) {
+        const q = custFilterState.search.toLowerCase();
+        list = list.filter(c => c.full_name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q));
+    }
+    if (custFilterState.tier !== "ALL") {
+        list = list.filter(c => c.loyalty_tier === custFilterState.tier);
+    }
+
+    container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <input type="text" id="custSearchInput" value="${esc(custFilterState.search)}" placeholder="Search name or email..."
+                        oninput="custFilterState.search=this.value; renderCustomersPage(document.getElementById('mainContent'))"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-60 focus:outline-none focus:border-indigo-600" />
+                    <select onchange="custFilterState.tier=this.value; renderCustomersPage(document.getElementById('mainContent'))"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                        ${["ALL", "BRONZE", "SILVER", "GOLD", "PLATINUM"].map(t => `<option value="${t}" ${custFilterState.tier === t ? "selected" : ""}>${t === "ALL" ? "All Tiers" : t}</option>`).join("")}
+                    </select>
+                </div>
+                <button onclick="openAddCustomerModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                    + Add Customer
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs uppercase text-slate-400">
+                            <th class="py-3">ID</th><th class="py-3">Customer</th><th class="py-3">Tier</th>
+                            <th class="py-3">Earned</th><th class="py-3">Available</th><th class="py-3">Spend</th><th class="py-3">Status</th><th class="py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${list.length ? list.map(c => `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 mono text-xs text-slate-500">#${c.customer_id}</td>
+                                <td class="py-3">
+                                    <div class="font-semibold text-slate-900">${esc(c.full_name)}</div>
+                                    <div class="text-xs text-slate-400">${esc(c.email)}</div>
+                                </td>
+                                <td class="py-3">${tierPill(c.loyalty_tier)}</td>
+                                <td class="py-3">${c.total_points_earned.toLocaleString()}</td>
+                                <td class="py-3 font-bold text-indigo-600">${c.available_points.toLocaleString()}</td>
+                                <td class="py-3">${formatCurrency(c.total_spend)}</td>
+                                <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${c.user_status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${c.user_status}</span></td>
+                                <td class="py-3 text-right space-x-1">
+                                    <button onclick="openCustomerDetailModal(${c.customer_id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">History</button>
+                                    <button onclick="openEditCustomerModal(${c.customer_id})" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium">Edit</button>
+                                    <button onclick="deactivateOrDeleteCustomer(${c.customer_id})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium">Delete</button>
+                                </td>
+                            </tr>
+                        `).join("") : `<tr><td colspan="8" class="py-6 text-center text-slate-400">No customers match your filter criteria.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function openAddCustomerModal() {
+    openModal("Add New Customer", `
+        <form id="addCustForm" class="space-y-3">
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Full Name</label><input id="mcName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label><input id="mcEmail" type="email" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone</label><input id="mcPhone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Initial Tier</label>
+                <select id="mcTier" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <option value="BRONZE">BRONZE</option><option value="SILVER">SILVER</option><option value="GOLD">GOLD</option><option value="PLATINUM">PLATINUM</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Create Customer</button>
+        </form>
+    `);
+    document.getElementById("addCustForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("mcName").value.trim();
+        const email = document.getElementById("mcEmail").value.trim().toLowerCase();
+        const phone = document.getElementById("mcPhone").value.trim() || null;
+        const tier = document.getElementById("mcTier").value;
+        if (db.users.some(u => u.email.toLowerCase() === email)) {
+            showToast("Email already exists", "error");
+            return;
+        }
+        const uid = db.users.reduce((m, u) => Math.max(m, u.user_id), 0) + 1;
+        const cid = db.customers.reduce((m, c) => Math.max(m, c.customer_id), 0) + 1;
+        db.users.push({ user_id: uid, full_name: name, email, phone, role: "CUSTOMER", status: "ACTIVE", created_at: new Date().toISOString().slice(0, 10) });
+        db.customers.push({ customer_id: cid, user_id: uid, loyalty_tier: tier, registration_date: new Date().toISOString().slice(0, 10), total_points_earned: 0, total_points_redeemed: 0 });
+        logSql("INSERT CUSTOMER", "START TRANSACTION;\nINSERT INTO users (...) VALUES (%s, %s, 'CUSTOMER');\nINSERT INTO customers (...) VALUES (LAST_INSERT_ID(), %s);\nCOMMIT;", "COMMIT", [name, email, tier]);
+        saveDatabase();
+        closeModal();
+        renderCustomersPage(document.getElementById("mainContent"));
+        showToast("Customer created successfully", "success");
+    });
+}
+
+function openEditCustomerModal(customerId) {
+    const c = viewCustomerLoyaltySummary().find(x => x.customer_id === customerId);
+    if (!c) return;
+    openModal(`Edit Customer #${c.customer_id}`, `
+        <form id="editCustForm" class="space-y-3">
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Full Name</label><input id="ecName" value="${esc(c.full_name)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone</label><input id="ecPhone" value="${esc(c.phone)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Loyalty Tier</label>
+                <select id="ecTier" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    ${["BRONZE", "SILVER", "GOLD", "PLATINUM"].map(t => `<option value="${t}" ${c.loyalty_tier === t ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+            </div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Account Status</label>
+                <select id="ecStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    ${["ACTIVE", "INACTIVE", "SUSPENDED"].map(s => `<option value="${s}" ${c.user_status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Save Changes</button>
+        </form>
+    `);
+    document.getElementById("editCustForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = db.users.find(x => x.user_id === c.user_id);
+        const cust = db.customers.find(x => x.customer_id === customerId);
+        u.full_name = document.getElementById("ecName").value.trim();
+        u.phone = document.getElementById("ecPhone").value.trim() || null;
+        u.status = document.getElementById("ecStatus").value;
+        cust.loyalty_tier = document.getElementById("ecTier").value;
+        logSql("UPDATE CUSTOMER", "UPDATE users SET full_name=%s, status=%s WHERE user_id=%s;\nUPDATE customers SET loyalty_tier=%s WHERE customer_id=%s;", "COMMIT", [u.full_name, u.status, u.user_id, cust.loyalty_tier, customerId]);
+        saveDatabase();
+        closeModal();
+        renderCustomersPage(document.getElementById("mainContent"));
+        showToast("Customer updated", "success");
+    });
+}
+
+function deactivateOrDeleteCustomer(customerId) {
+    const c = db.customers.find(x => x.customer_id === customerId);
+    if (!c) return;
+    const hasTx = db.transactions.some(t => t.customer_id === customerId);
+    if (hasTx) {
+        const u = db.users.find(x => x.user_id === c.user_id);
+        u.status = "INACTIVE";
+        logSql("UPDATE DEACTIVATE", "UPDATE users SET status = 'INACTIVE' WHERE user_id = %s; -- Preserved historical transactions", "COMMIT", [c.user_id]);
+        showToast("Customer has historical transactions; status set to INACTIVE", "success");
+    } else {
+        db.customers = db.customers.filter(x => x.customer_id !== customerId);
+        db.users = db.users.filter(x => x.user_id !== c.user_id);
+        logSql("DELETE CUSTOMER", "DELETE FROM users WHERE user_id = %s; -- ON DELETE CASCADE removes customer row", "COMMIT", [c.user_id]);
+        showToast("Customer record deleted", "success");
+    }
+    saveDatabase();
+    renderCustomersPage(document.getElementById("mainContent"));
+}
+
+function openCustomerDetailModal(customerId) {
+    const c = viewCustomerLoyaltySummary().find(x => x.customer_id === customerId);
+    const txs = db.transactions.filter(t => t.customer_id === customerId);
+    const rdms = db.redemptions.filter(r => r.customer_id === customerId);
+    openModal(`${c.full_name} — Loyalty History`, `
+        <div class="space-y-4 text-sm">
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div><div class="text-xs text-slate-500">Tier</div><div class="font-bold">${c.loyalty_tier}</div></div>
+                <div><div class="text-xs text-slate-500">Available</div><div class="font-bold text-indigo-600">${c.available_points} pts</div></div>
+                <div><div class="text-xs text-slate-500">Total Spend</div><div class="font-bold">${formatCurrency(c.total_spend)}</div></div>
+            </div>
+            <div>
+                <h4 class="font-bold text-xs uppercase text-slate-500 mb-1.5">Transactions (${txs.length})</h4>
+                <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 border rounded-xl px-3">
+                    ${txs.length ? txs.map(t => `<div class="py-2 flex justify-between"><span>${esc(t.description)} (${t.transaction_type})</span><span class="font-semibold text-emerald-600">+${t.points} pts</span></div>`).join("") : `<div class="py-3 text-slate-400">No transactions</div>`}
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold text-xs uppercase text-slate-500 mb-1.5">Redemptions (${rdms.length})</h4>
+                <div class="max-h-32 overflow-y-auto divide-y divide-slate-100 border rounded-xl px-3">
+                    ${rdms.length ? rdms.map(r => `<div class="py-2 flex justify-between"><code>${r.redemption_code}</code><span>-${r.points_used} pts</span></div>`).join("") : `<div class="py-3 text-slate-400">No redemptions</div>`}
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+/* --- 5D. REWARDS CATALOG & REDEMPTION --- */
+let rewardFilter = { search: "", category: "ALL" };
+
+function renderRewardsPage(container) {
+    const isAdmin = currentUser.role === "ADMIN";
+    const categories = ["ALL", ...new Set(db.rewards.map(r => r.reward_category))];
+    let items = [...db.rewards];
+    if (!isAdmin) {
+        // Customers see active rewards (and out-of-stock shown as disabled so they can test stock validation if desired)
+    }
+    if (rewardFilter.search) {
+        const q = rewardFilter.search.toLowerCase();
+        items = items.filter(r => r.reward_name.toLowerCase().includes(q) || (r.description || "").toLowerCase().includes(q));
+    }
+    if (rewardFilter.category !== "ALL") {
+        items = items.filter(r => r.reward_category === rewardFilter.category);
+    }
+
+    const custSummary = !isAdmin ? viewCustomerLoyaltySummary().find(c => c.customer_id === currentUser.customer_id) : null;
+
+    container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <input type="text" value="${esc(rewardFilter.search)}" placeholder="Search rewards..."
+                        oninput="rewardFilter.search=this.value; renderRewardsPage(document.getElementById('mainContent'))"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-56" />
+                    <select onchange="rewardFilter.category=this.value; renderRewardsPage(document.getElementById('mainContent'))"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                        ${categories.map(cat => `<option value="${esc(cat)}" ${rewardFilter.category === cat ? "selected" : ""}>${cat === "ALL" ? "All Categories" : esc(cat)}</option>`).join("")}
+                    </select>
+                </div>
+                ${isAdmin
+                    ? `<button onclick="openRewardFormModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Add Reward</button>`
+                    : `<div class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-sm font-semibold text-indigo-800">Your Balance: ${custSummary ? custSummary.available_points.toLocaleString() : 0} pts</div>`
+                }
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                ${items.map(rw => {
+                    const outOfStock = rw.stock_quantity <= 0 || rw.status !== "ACTIVE";
+                    const canAfford = custSummary ? custSummary.available_points >= rw.points_required : true;
+                    return `
+                        <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/50 hover:bg-white hover:shadow-md transition">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${esc(rw.reward_category)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${rw.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${rw.status}</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900 text-base">${esc(rw.reward_name)}</h4>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(rw.description || "")}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-200/80 space-y-3">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-bold text-indigo-600">${rw.points_required} pts</span>
+                                    <span class="text-xs text-slate-500">Stock: <strong>${rw.stock_quantity}</strong></span>
+                                </div>
+                                ${isAdmin
+                                    ? `<button onclick="openRewardFormModal(${rw.reward_id})" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Edit Reward & Stock</button>`
+                                    : `<button onclick="handleRedeemReward(${rw.reward_id})" ${outOfStock ? "disabled" : ""}
+                                        class="w-full py-2 rounded-xl text-xs font-semibold transition ${outOfStock ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : (canAfford ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white')}">
+                                        ${outOfStock ? "Unavailable" : (canAfford ? "Redeem Reward" : "Attempt Redeem (Insufficient Pts)")}
+                                       </button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        </div>
+    `;
+}
+
+function handleRedeemReward(rewardId) {
+    try {
+        const res = callRedeemReward(currentUser.customer_id, rewardId);
+        showToast(`Redeemed "${res.reward_name}"! Code: ${res.redemption_code}`, "success");
+        renderRewardsPage(document.getElementById("mainContent"));
+    } catch (err) {
+        showToast(err.message + " (Transaction Rolled Back)", "error");
+    }
+}
+
+function openRewardFormModal(rewardId = null) {
+    const rw = rewardId ? db.rewards.find(r => r.reward_id === rewardId) : null;
+    openModal(rw ? `Edit Reward #${rw.reward_id}` : "Add New Reward", `
+        <form id="rwForm" class="space-y-3">
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Reward Name</label><input id="fRwName" value="${esc(rw ? rw.reward_name : "")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Description</label><textarea id="fRwDesc" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">${esc(rw ? rw.description : "")}</textarea></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Points Required</label><input id="fRwPts" type="number" min="1" value="${rw ? rw.points_required : 200}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Stock Quantity</label><input id="fRwStock" type="number" min="0" value="${rw ? rw.stock_quantity : 20}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category</label><input id="fRwCat" value="${esc(rw ? rw.reward_category : "Vouchers")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                    <select id="fRwStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        ${["ACTIVE", "INACTIVE", "OUT_OF_STOCK"].map(s => `<option value="${s}" ${rw && rw.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">${rw ? "Update Reward" : "Create Reward"}</button>
+        </form>
+    `);
+    document.getElementById("rwForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("fRwName").value.trim();
+        const desc = document.getElementById("fRwDesc").value.trim();
+        const pts = Number(document.getElementById("fRwPts").value);
+        const stock = Number(document.getElementById("fRwStock").value);
+        const cat = document.getElementById("fRwCat").value.trim();
+        let status = document.getElementById("fRwStatus").value;
+        if (stock === 0 && status === "ACTIVE") status = "OUT_OF_STOCK";
+        if (stock > 0 && status === "OUT_OF_STOCK") status = "ACTIVE";
+
+        if (rw) {
+            Object.assign(rw, { reward_name: name, description: desc, points_required: pts, stock_quantity: stock, reward_category: cat, status });
+            logSql("UPDATE REWARD", "UPDATE rewards SET reward_name=%s, points_required=%s, stock_quantity=%s, status=%s WHERE reward_id=%s;", "COMMIT", [name, pts, stock, status, rw.reward_id]);
+            showToast("Reward updated", "success");
+        } else {
+            const newId = db.rewards.reduce((m, r) => Math.max(m, r.reward_id), 0) + 1;
+            db.rewards.push({ reward_id: newId, reward_name: name, description: desc, points_required: pts, stock_quantity: stock, reward_category: cat, status });
+            logSql("INSERT REWARD", "INSERT INTO rewards (reward_name, points_required, stock_quantity, reward_category, status) VALUES (%s, %s, %s, %s, %s);", "COMMIT", [name, pts, stock, cat, status]);
+            showToast("Reward added to catalog", "success");
+        }
+        saveDatabase();
+        closeModal();
+        renderRewardsPage(document.getElementById("mainContent"));
+    });
+}
+
+/* --- 5E. TRANSACTIONS & PURCHASES --- */
+let txTypeFilter = "ALL";
+
+function renderTransactionsPage(container) {
+    const isAdmin = currentUser.role === "ADMIN";
+    const customers = viewCustomerLoyaltySummary();
+    let list = [...db.transactions].sort((a, b) => b.transaction_date.localeCompare(a.transaction_date));
+    if (!isAdmin) list = list.filter(t => t.customer_id === currentUser.customer_id);
+    if (txTypeFilter !== "ALL") list = list.filter(t => t.transaction_type === txTypeFilter);
+
+    container.innerHTML = `
+        ${isAdmin ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-900">Record Customer Purchase (CALL AddPurchaseAndPoints)</h3>
+                <span class="text-xs mono text-indigo-600">Points = FLOOR(amount / 10)</span>
+            </div>
+            <form id="recordPurchaseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <select id="pCustId" required class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <option value="">Select Customer...</option>
+                    ${customers.filter(c => c.user_status === "ACTIVE").map(c => `<option value="${c.customer_id}">${esc(c.full_name)} (${c.loyalty_tier})</option>`).join("")}
+                </select>
+                <input type="number" id="pAmt" step="0.01" min="1" required placeholder="Purchase Amount ($)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input type="text" id="pDesc" placeholder="Description (e.g., Retail order)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                    Record & Award Points
+                </button>
+            </form>
+        </div>` : ""}
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">Transaction History</h3>
+                <select onchange="txTypeFilter=this.value; renderTransactionsPage(document.getElementById('mainContent'))" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm">
+                    ${["ALL", "PURCHASE", "BONUS", "ADJUSTMENT"].map(t => `<option value="${t}" ${txTypeFilter === t ? "selected" : ""}>${t === "ALL" ? "All Types" : t}</option>`).join("")}
+                </select>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="border-b border-slate-200 text-xs uppercase text-slate-400"><th class="py-2.5">ID</th><th class="py-2.5">Customer</th><th class="py-2.5">Type</th><th class="py-2.5">Amount</th><th class="py-2.5">Points</th><th class="py-2.5">Date</th><th class="py-2.5">Description</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${list.map(t => {
+                            const c = customers.find(x => x.customer_id === t.customer_id);
+                            return `<tr>
+                                <td class="py-2.5 mono text-xs text-slate-500">#${t.transaction_id}</td>
+                                <td class="py-2.5 font-medium">${esc(c ? c.full_name : "Customer #" + t.customer_id)}</td>
+                                <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100">${t.transaction_type}</span></td>
+                                <td class="py-2.5">${formatCurrency(t.amount)}</td>
+                                <td class="py-2.5 font-bold text-emerald-600">+${t.points} pts</td>
+                                <td class="py-2.5 text-slate-500 text-xs">${new Date(t.transaction_date).toLocaleString()}</td>
+                                <td class="py-2.5 text-slate-600">${esc(t.description || "")}</td>
+                            </tr>`;
+                        }).join("")}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    if (isAdmin) {
+        document.getElementById("recordPurchaseForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            try {
+                const res = callAddPurchaseAndPoints(
+                    document.getElementById("pCustId").value,
+                    document.getElementById("pAmt").value,
+                    document.getElementById("pDesc").value.trim()
+                );
+                showToast(`Purchase #${res.transaction_id} recorded! +${res.points_awarded} pts awarded (Tier: ${res.new_tier})`, "success");
+                renderTransactionsPage(document.getElementById("mainContent"));
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+    }
+}
+
+/* --- 5F. REDEMPTIONS --- */
+function renderRedemptionsPage(container) {
+    const isAdmin = currentUser.role === "ADMIN";
+    const customers = viewCustomerLoyaltySummary();
+    let list = [...db.redemptions].sort((a, b) => b.redemption_date.localeCompare(a.redemption_date));
+    if (!isAdmin) list = list.filter(r => r.customer_id === currentUser.customer_id);
+
+    container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">Reward Redemption Records</h3>
+                ${!isAdmin ? `<button onclick="navigate('rewards')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Redeem New Reward</button>` : ""}
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="border-b border-slate-200 text-xs uppercase text-slate-400"><th class="py-2.5">ID</th><th class="py-2.5">Customer</th><th class="py-2.5">Reward</th><th class="py-2.5">Points Used</th><th class="py-2.5">Redemption Code</th><th class="py-2.5">Status</th><th class="py-2.5">Date</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${list.length ? list.map(r => {
+                            const c = customers.find(x => x.customer_id === r.customer_id);
+                            const rw = db.rewards.find(x => x.reward_id === r.reward_id);
+                            return `<tr>
+                                <td class="py-2.5 mono text-xs text-slate-500">#${r.redemption_id}</td>
+                                <td class="py-2.5 font-medium">${esc(c ? c.full_name : "Customer #" + r.customer_id)}</td>
+                                <td class="py-2.5 font-semibold text-slate-900">${esc(rw ? rw.reward_name : "Reward #" + r.reward_id)}</td>
+                                <td class="py-2.5 text-amber-700 font-semibold">-${r.points_used} pts</td>
+                                <td class="py-2.5"><code class="px-2 py-1 rounded bg-slate-100 text-xs font-bold text-indigo-700">${esc(r.redemption_code)}</code></td>
+                                <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">${r.redemption_status}</span></td>
+                                <td class="py-2.5 text-slate-500 text-xs">${new Date(r.redemption_date).toLocaleString()}</td>
+                            </tr>`;
+                        }).join("") : `<tr><td colspan="7" class="py-6 text-center text-slate-400">No redemptions recorded yet.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+/* --- 5G. REPORTS & ANALYTICS --- */
+function renderReportsPage(container) {
+    const summaryList = viewCustomerLoyaltySummary();
+    const top10 = [...summaryList].sort((a, b) => b.total_points_earned - a.total_points_earned).slice(0, 10);
+    const noTx = summaryList.filter(c => !db.transactions.some(t => t.customer_id === c.customer_id));
+    const mostRedeemed = viewRewardRedemptionSummary().filter(r => r.times_redeemed > 0);
+    const tierDist = ["BRONZE", "SILVER", "GOLD", "PLATINUM"].map(t => ({
+        tier: t,
+        count: db.customers.filter(c => c.loyalty_tier === t).length
+    }));
+    const rdmByMonth = {};
+    db.redemptions.forEach(r => {
+        const ym = r.redemption_date.slice(0, 7);
+        if (!rdmByMonth[ym]) rdmByMonth[ym] = { month: ym, points: 0, count: 0 };
+        rdmByMonth[ym].points += r.points_used;
+        rdmByMonth[ym].count += 1;
+    });
+    const rdmTrends = Object.values(rdmByMonth).sort((a, b) => a.month.localeCompare(b.month));
+
+    logSql("SELECT REPORTS", "SELECT * FROM customer_loyalty_summary; SELECT * FROM reward_redemption_summary; -- + NOT EXISTS & GROUP BY reports", "OK");
+
+    container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-bold text-slate-900 mb-3">Loyalty Tier Distribution (GROUP BY)</h3>
+                <div class="max-w-xs mx-auto"><canvas id="repTierChart" height="190"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-bold text-slate-900 mb-3">Monthly Redemption Trends</h3>
+                <canvas id="repRdmChart" height="170"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-bold text-slate-900 mb-3">Top 10 Customers by Points</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b text-xs uppercase text-slate-400"><th class="pb-2">Customer</th><th class="pb-2">Tier</th><th class="pb-2">Earned</th><th class="pb-2">Redeemed</th><th class="pb-2">Available</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${top10.map(c => `<tr><td class="py-2 font-medium">${esc(c.full_name)}</td><td class="py-2">${tierPill(c.loyalty_tier)}</td><td class="py-2">${c.total_points_earned}</td><td class="py-2">${c.total_points_redeemed}</td><td class="py-2 font-bold text-indigo-600">${c.available_points}</td></tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <h3 class="font-bold text-slate-900 mb-3">Most Redeemed Rewards (HAVING COUNT &ge; 1)</h3>
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b text-xs uppercase text-slate-400"><th class="pb-2">Reward</th><th class="pb-2">Category</th><th class="pb-2">Claims</th><th class="pb-2">Points Spent</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${mostRedeemed.map(r => `<tr><td class="py-2 font-medium">${esc(r.reward_name)}</td><td class="py-2 text-slate-500">${esc(r.reward_category)}</td><td class="py-2 font-bold">${r.times_redeemed}</td><td class="py-2">${r.total_points_redeemed}</td></tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <h3 class="font-bold text-slate-900 mb-3">Customers With No Transactions (WHERE NOT EXISTS)</h3>
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b text-xs uppercase text-slate-400"><th class="pb-2">Customer</th><th class="pb-2">Email</th><th class="pb-2">Registered</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${noTx.length ? noTx.map(c => `<tr><td class="py-2 font-medium">${esc(c.full_name)}</td><td class="py-2 text-slate-500">${esc(c.email)}</td><td class="py-2">${c.registration_date}</td></tr>`).join("") : `<tr><td colspan="3" class="py-3 text-slate-400">All customers have recorded transactions.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+
+    chartInstances.repTier = new Chart(document.getElementById("repTierChart"), {
+        type: "doughnut",
+        data: {
+            labels: tierDist.map(x => x.tier),
+            datasets: [{ data: tierDist.map(x => x.count), backgroundColor: ["#94a3b8", "#38bdf8", "#f59e0b", "#6366f1"] }]
+        }
+    });
+
+    chartInstances.repRdm = new Chart(document.getElementById("repRdmChart"), {
+        type: "line",
+        data: {
+            labels: rdmTrends.map(x => x.month),
+            datasets: [{ label: "Points Redeemed", data: rdmTrends.map(x => x.points), borderColor: "#4f46e5", backgroundColor: "rgba(79,70,229,0.12)", fill: true, tension: 0.3 }]
+        }
+    });
+}
+
+/* --- 5H. LIVE SQL AUDIT LOG & TRANSACTION ROLLBACK TESTER --- */
+function renderSqlConsolePage(container) {
+    container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-bold text-slate-900">Real-Time SQL Transaction & Trigger Audit Log</h3>
+                    <p class="text-xs text-slate-500">Every action you perform executes parameterized SQL, stored procedures, triggers, and ACID rollbacks.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="simulateRollbackTest()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">
+                        Test SQL ROLLBACK (Out-of-Stock)
+                    </button>
+                    <button onclick="db.sql_audit_log=[]; saveDatabase(); renderSqlConsolePage(document.getElementById('mainContent'))" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+                        Clear Log
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-3 max-h-[540px] overflow-y-auto">
+                ${db.sql_audit_log.length ? db.sql_audit_log.map(entry => `
+                    <div class="rounded-xl border ${entry.status === 'ROLLBACK' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-950 text-slate-100'} p-3.5">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="font-bold ${entry.status === 'ROLLBACK' ? 'text-rose-700' : 'text-emerald-400'}">[${entry.timestamp}] ${esc(entry.operation)}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${entry.status === 'ROLLBACK' ? 'bg-rose-600 text-white' : 'bg-emerald-500/20 text-emerald-300'}">${entry.status}</span>
+                        </div>
+                        <pre class="text-xs overflow-x-auto ${entry.status === 'ROLLBACK' ? 'text-rose-900' : 'text-indigo-200'}">${esc(entry.sql)}</pre>
+                        <div class="text-[11px] mt-1.5 ${entry.status === 'ROLLBACK' ? 'text-rose-600' : 'text-slate-400'}">Params: ${esc(entry.params)}</div>
+                    </div>
+                `).join("") : `<p class="text-sm text-slate-400 py-6 text-center">Perform any action (purchase, redemption, search, edit) to inspect live SQL statements.</p>`}
+            </div>
+        </div>
+    `;
+}
+
+function simulateRollbackTest() {
+    try {
+        // Reward #9 ("Mystery Tech Gadget") has 0 stock -> triggers ROLLBACK
+        callRedeemReward(1, 9);
+    } catch (err) {
+        showToast("Rollback verified: " + err.message, "error");
+        renderSqlConsolePage(document.getElementById("mainContent"));
+    }
+}
+
+/* ============================================================================
+   6. UI HELPERS
+   ============================================================================ */
+function kpiCard(label, value, sub, color) {
+    const accents = {
+        indigo: "border-l-4 border-l-indigo-600 bg-gradient-to-br from-white to-indigo-50/40",
+        emerald: "border-l-4 border-l-emerald-500 bg-gradient-to-br from-white to-emerald-50/40",
+        violet: "border-l-4 border-l-violet-500 bg-gradient-to-br from-white to-violet-50/40",
+        amber: "border-l-4 border-l-amber-500 bg-gradient-to-br from-white to-amber-50/40",
+        slate: "border-l-4 border-l-slate-700 bg-gradient-to-br from-white to-slate-50/60"
+    };
+    return `
+        <div class="rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition duration-200 ${accents[color] || "bg-white"}">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">${esc(label)}</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${esc(String(value))}</div>
+            <div class="text-xs text-slate-500 mt-1">${esc(sub)}</div>
+        </div>
+    `;
+}
+
+function esc(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function formatCurrency(val) {
+    return "$" + Number(val || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function tierPill(tier) {
+    const styles = {
+        BRONZE: "bg-slate-200 text-slate-700",
+        SILVER: "bg-sky-100 text-sky-800",
+        GOLD: "bg-amber-100 text-amber-800",
+        PLATINUM: "bg-indigo-100 text-indigo-800"
+    };
+    return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${styles[tier] || "bg-slate-100 text-slate-700"}">${esc(tier)}</span>`;
+}
+
+function nextTierHint(earned) {
+    const pts = Number(earned || 0);
+    if (pts < 500) return `${500 - pts} pts to SILVER`;
+    if (pts < 1500) return `${1500 - pts} pts to GOLD`;
+    if (pts < 3500) return `${3500 - pts} pts to PLATINUM`;
+    return "Top VIP tier unlocked";
+}
+
+function openModal(title, bodyHtml) {
+    const modal = document.getElementById("appModal");
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = bodyHtml;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeModal() {
+    const modal = document.getElementById("appModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+}
+
+function showToast(msg, type = "success") {
+    const c = document.getElementById("toastContainer");
+    const el = document.createElement("div");
+    el.className = `px-4 py-3 rounded-xl text-white text-xs font-semibold shadow-lg transition ${type === "error" ? "bg-rose-600" : "bg-emerald-600"}`;
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+}
+
+/* ============================================================================
+   7. INTERACTIVE WELCOME HERO & LIVE TYPEWRITER ENGINE
+   ============================================================================ */
+const HERO_TITLE_TEXT = "Smart Loyalty Management System";
+const TYPEWRITER_PHRASES = [
+    "Automate point earnings with real-time SQL triggers & procedures.",
+    "Empower customers with instant reward redemptions & digital codes.",
+    "Track Bronze, Silver, Gold & Platinum tiers with live analytics.",
+    "Hover any letter above or click Launch to explore the full platform!"
+];
+
+let typewriterTimer = null;
+
+function initInteractiveHero() {
+    const headingEl = document.getElementById("interactiveHeroHeading");
+    if (headingEl) {
+        headingEl.innerHTML = HERO_TITLE_TEXT.split(" ").map((word, wIdx) => {
+            const letters = word.split("").map(ch =>
+                `<span class="interactive-letter">${ch}</span>`
+            ).join("");
+            const colorClass = wIdx >= 2 ? "text-emerald-400" : "text-white";
+            return `<span class="inline-block mr-2.5 ${colorClass}">${letters}</span>`;
+        }).join("");
+    }
+
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    const subEl = document.getElementById("typewriterSubtitle");
+    const tickerEl = document.getElementById("authLiveTicker");
+    const headerMarquee = document.getElementById("headerInteractiveMarquee");
+
+    if (typewriterTimer) clearInterval(typewriterTimer);
+    typewriterTimer = setInterval(() => {
+        const currentPhrase = TYPEWRITER_PHRASES[phraseIdx];
+        if (!deleting) {
+            charIdx++;
+            if (charIdx >= currentPhrase.length) {
+                deleting = true;
+            }
+        } else {
+            charIdx--;
+            if (charIdx <= 0) {
+                deleting = false;
+                phraseIdx = (phraseIdx + 1) % TYPEWRITER_PHRASES.length;
+            }
+        }
+        const slice = currentPhrase.slice(0, Math.max(0, charIdx));
+        if (subEl) subEl.textContent = slice;
+        if (tickerEl) tickerEl.textContent = slice || "Smart Loyalty Management System";
+        if (headerMarquee && !deleting && charIdx === currentPhrase.length) {
+            headerMarquee.textContent = currentPhrase;
+        }
+    }, 45);
+}
+
+function dismissSplash() {
+    const splash = document.getElementById("welcomeSplash");
+    if (!splash) return;
+    splash.classList.add("opacity-0", "pointer-events-none", "scale-105");
+    setTimeout(() => splash.classList.add("hidden"), 450);
+}
+
+function reopenSplash() {
+    const splash = document.getElementById("welcomeSplash");
+    if (!splash) return;
+    splash.classList.remove("hidden", "opacity-0", "pointer-events-none", "scale-105");
+}
+
+document.addEventListener("DOMContentLoaded", initInteractiveHero);
+</script>
+</body>
+</html>
